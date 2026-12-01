@@ -119,7 +119,7 @@ namespace RAiM.Companion
             return input==BehaviorState.Idle && speechGap>0 ? BehaviorState.Speaking : input;
         }
 
-        string ConversationPose(BehaviorState state,string emotion,float strength)
+        string ConversationPose(BehaviorState state,string emotion,float strength,bool playing)
         {
             string carry=Active=="sleeping" || Active=="researching_state" || Active=="phone_report" ? "neutral" : Active;
             if(state==BehaviorState.Thinking)
@@ -127,6 +127,7 @@ namespace RAiM.Companion
             if(state==BehaviorState.Listening)
                 return emotion!="neutral" && strength>=.55f ? emotion : "listening_state";
             if(state!=BehaviorState.Speaking) return emotion;
+            if(!playing) return spokenPose ?? carry;
 
             // Let metadata and the first audio chunk meet before committing the hands.
             // The expression compositor and mouth are already responding independently.
@@ -145,20 +146,18 @@ namespace RAiM.Companion
         }
 
         // A reply survives text, metadata and individual audio chunks changing independently.
-        string ReplyPose(BehaviorState state, bool open, int cue, float dt)
+        string ReplyPose(BehaviorState state, bool open, bool playing, int cue, float dt)
         {
-            if (replyFinished) return state == BehaviorState.Listening ? "listening_state" : "neutral";
+            bool ended = !open && state != BehaviorState.Speaking;
+            if (ended && replyPose != null) replyFinished = true;
+            if (ended || replyFinished) return state == BehaviorState.Listening ? "listening_state" : "neutral";
             if (replyPose == null) {
-                if (state == BehaviorState.Speaking) speechAge += dt;
-                if (cue > 0) replyPose = EmotionSnapshot.Keys[cue];
-                else if (speechAge >= .85f) replyPose = "speaking_state";
+                if (playing) speechAge += dt;
+                if (cue > 0 && (playing || open && speechAge == 0)) replyPose = EmotionSnapshot.Keys[cue];
+                else if (playing && speechAge >= .85f) replyPose = "speaking_state";
                 else if (state == BehaviorState.Thinking && behaviorAge >= .85f) return "thinking_state";
                 else if (state == BehaviorState.Listening) return "listening_state";
                 else return Active == "thinking_state" && open ? Active : "neutral";
-            }
-            if (!open && state != BehaviorState.Speaking && Active == replyPose && times[current] >= 3f) {
-                replyFinished = true;
-                return "neutral";
             }
             return replyPose;
         }
@@ -191,6 +190,7 @@ namespace RAiM.Companion
                 replyGeneration = tracked ? transport.Generation : -1;
                 replyPose = null; replyFinished = false; speechAge = 0;
             }
+            bool playing = state == BehaviorState.Speaking;
             state=ConversationState(state,dt,sleeping || researching);
             if(state!=previousState || sleeping || researching) {
                 behaviorAge=0; nodded=false; spokenPose=null; previousState=state;
@@ -222,8 +222,8 @@ namespace RAiM.Companion
             else if(researching) requested="researching_state";
             else if(reportRemaining>0) requested="phone_report";
             else if(reactionRemaining>0) requested=activeReaction;
-            else if(tracked) requested=ReplyPose(state,transport.ReplyOpen,replyEmotion,dt);
-            else requested=ConversationPose(state,requested,emotions[chosenEmotion]);
+            else if(tracked) requested=ReplyPose(state,transport.ReplyOpen,playing,replyEmotion,dt);
+            else requested=ConversationPose(state,requested,emotions[chosenEmotion],playing);
             bool canRest=(!tracked || !transport.ReplyOpen) && idleState && state==BehaviorState.Idle && !sleeping && !researching &&
                 reportRemaining<=0 && reactionRemaining<=0 && string.IsNullOrEmpty(previewKey);
             if(canRest) {

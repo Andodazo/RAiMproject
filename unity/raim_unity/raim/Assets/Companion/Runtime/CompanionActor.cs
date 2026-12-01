@@ -28,6 +28,7 @@ namespace RAiM.Companion
         public bool Ready { get; private set; }
         public bool Sleeping { get; private set; }
         private float sleepWeight;
+        private float replyMouthRelaxation;
         private bool stateHeartbeat;
         private int replyEmotion = -1;
         public IReadOnlyDictionary<string, float> Applied => applied;
@@ -297,9 +298,11 @@ namespace RAiM.Companion
         {
             if (authoredFace != null)
             {
+                bool replyEnded = State.ReplyId > 0 && !State.ReplyOpen && !State.Playing;
+                replyMouthRelaxation = Mathf.MoveTowards(replyMouthRelaxation, replyEnded ? 1f : 0f, dt * 5f);
                 float authoredAmplitude = State.Playing ? State.Amplitude : 0;
                 if (demoMouth) authoredAmplitude = 0.45f * Mathf.Max(0, Mathf.Sin(time * 9)) * (0.6f + 0.4f * Mathf.Sin(time * 3));
-                authoredFace.Compose(profile, Smoothed, CurrentBlink(), Mathf.Clamp01(authoredAmplitude) * .7f, applied, dt, sleepWeight);
+                authoredFace.Compose(profile, Smoothed, CurrentBlink(), Mathf.Clamp01(authoredAmplitude) * .7f, applied, dt, sleepWeight, replyMouthRelaxation);
                 return;
             }
             foreach (string name in controlledShapes) applied[name] = 0;

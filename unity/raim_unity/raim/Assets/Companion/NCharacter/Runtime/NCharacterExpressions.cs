@@ -134,7 +134,7 @@ namespace RAiM.Companion
 #endif
 
         public void Compose(EmotionProfile profile, float[] effective, float blink, float speechOpening,
-            Dictionary<string,float> values, float deltaTime = 0, float sleeping = 0)
+            Dictionary<string,float> values, float deltaTime = 0, float sleeping = 0, float mouthRelaxation = 0)
         {
             foreach (string name in Names) values[name] = 0;
             // Effective weights already contain overall_intensity; do not apply it twice.
@@ -171,6 +171,8 @@ namespace RAiM.Companion
                 values["EyeSquint" + side] *= 1 - closed;
             }
             float open = Mathf.Clamp01(speechOpening);
+            values["JawOpen"] *= 1 - mouthRelaxation;
+            if (values.TryGetValue("MouthRound", out float round)) values["MouthRound"] = round * (1 - mouthRelaxation);
             values["JawOpen"] = 1 - (1 - values["JawOpen"]) * (1 - open);
             values["MouthPress"] *= 1 - open;
             Add(values,"EyeLookLeft", Mathf.Max(0,-Gaze.x)/25);
