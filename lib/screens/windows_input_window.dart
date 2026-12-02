@@ -24,6 +24,7 @@ import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/services/passkey_registration.dart';
 import 'package:raim_prototype/services/voice/delayed_send.dart';
 import 'package:raim_prototype/models/planner_card.dart';
+import 'package:raim_prototype/widgets/chat_time.dart';
 import 'package:raim_prototype/widgets/memory_panel.dart';
 import 'package:raim_prototype/widgets/planner_card_view.dart';
 import 'package:raim_prototype/widgets/planner_panel.dart';
@@ -1615,6 +1616,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
     final chat = context.watch<ChatProvider>();
     final messages = chat.messages;
     final focusIndex = chat.focusIndex;
+    final showEmotion = context.watch<VoiceSettingsProvider>().showEmotion;
     if (chat.focusSerial != _handledLogFocus && focusIndex != null) {
       _handledLogFocus = chat.focusSerial;
       _scheduleLogFocus(messages.length - 1 - focusIndex, messages.length);
@@ -1648,17 +1650,35 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   itemCount: messages.length,
                   itemBuilder: (_, i) {
-                    final m = messages[messages.length - 1 - i];
+                    final index = messages.length - 1 - i;
+                    final m = messages[index];
                     final isUser = m.role == MessageRole.user;
-                    final focused = focusIndex == messages.length - 1 - i;
+                    final focused = focusIndex == index;
+                    // 日付が変わる所に区切り、吹き出しの下に時刻（2026-12-02）。
+                    // 以前はどちらも無く、いつの会話か分からなかった
+                    final showDate = ChatTime.needsSeparator(
+                        index > 0 ? messages[index - 1].timestamp : null,
+                        m.timestamp);
                     return Padding(
                       key: focused ? _logFocusKey : null,
                       padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Align(
-                        alignment: isUser
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
+                      child: Column(
+                        crossAxisAlignment: isUser
+                            ? CrossAxisAlignment.end
+                            : CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (showDate)
+                            SizedBox(
+                              width: double.infinity,
+                              child: ChatDateSeparator(
+                                timestamp: m.timestamp,
+                                color: _mut,
+                                background: _bg2,
+                                fontSize: 11,
+                              ),
+                            ),
+                          Container(
                           constraints: const BoxConstraints(maxWidth: 300),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
@@ -1681,6 +1701,18 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                             ),
                           ),
                         ),
+                          // 予定のカードには時刻を付けない（直前の返事に付いている）
+                          if (m.plannerCard == null)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 2, left: 2, right: 2),
+                              child: Text(
+                                showEmotion && m.emotion != null
+                                    ? '${ChatTime.time(m.timestamp)}・感情: ${m.emotion}'
+                                    : ChatTime.time(m.timestamp),
+                                style: const TextStyle(color: _mut, fontSize: 10),
+                              ),
+                            ),
+                        ],
                       ),
                     );
                   },

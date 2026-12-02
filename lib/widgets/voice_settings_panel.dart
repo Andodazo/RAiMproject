@@ -346,6 +346,15 @@ class _VoiceSettingsPanelState extends State<VoiceSettingsPanel> {
             onChanged: settings.setGreetOnLaunch,
           ),
 
+          // ─── 吹き出しの感情（確かめる用。音声ではないが、設定の置き場所がここしか無い） ───
+          _divider(),
+          _switchRow(
+            title: '吹き出しに感情を出す',
+            subtitle: 'ライムの吹き出しに、判定した感情（happy など）を小さく出します',
+            value: settings.showEmotion,
+            onChanged: settings.setShowEmotion,
+          ),
+
           // ─── 天気（音声ではないが、設定の置き場所がここしか無い） ───
           if (ApproxLocation.isSupported) ...[
             _divider(),
