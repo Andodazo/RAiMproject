@@ -46,6 +46,33 @@ void main() {
     expect(find.byType(RaimCallingCard), findsNothing);
   });
 
+  testWidgets('暗い画面が出ている間は吹き出しを隠す目印が立ち、消え始めたら戻る', (tester) async {
+    // 2026-12-02 戻ったときの「発信中」に吹き出しが残っていた
+    await tester.pumpWidget(host(RaimSleepScreen.none));
+    await tester.pump();
+    expect(RaimDarkScreen.covering, isFalse);
+
+    await tester.pumpWidget(host(RaimSleepScreen.waking));
+    await tester.pump();
+    expect(RaimDarkScreen.covering, isTrue);
+
+    // つながった：「つながりました」の間はまだ隠したまま、消え始めたら戻す
+    await tester.pumpWidget(host(RaimSleepScreen.none));
+    await tester.pump();
+    expect(RaimDarkScreen.covering, isTrue);
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(RaimDarkScreen.covering, isFalse);
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // おやすみ中も隠す。画面ごと無くなったら戻す
+    await tester.pumpWidget(host(RaimSleepScreen.sleeping));
+    await tester.pump();
+    expect(RaimDarkScreen.covering, isTrue);
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    await tester.pump();
+    expect(RaimDarkScreen.covering, isFalse);
+  });
+
   testWidgets('Windows の細い列では「RAiM」を出さない', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(

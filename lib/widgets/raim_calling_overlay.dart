@@ -1,14 +1,55 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:raim_prototype/providers/chat_provider.dart' show RaimSleepScreen;
 import 'package:raim_prototype/services/unity_ready_signal.dart';
+
+/// 「発信中」「おやすみ中」の暗い画面が出ているかどうか（スマホのみ。2026-12-02）。
+///
+/// 以前は会話の吹き出しが暗い画面より手前にあったので、アプリに戻ったときの
+/// 「発信中」の画面に吹き出しが残って見えていた。暗い画面が出ている間は
+/// 吹き出しを隠すので、その目印にする（入力欄はそのまま残す）。
+class RaimDarkScreen {
+  RaimDarkScreen._();
+
+  /// 起動時の「発信中」（[RaimCallingOverlay]）が出ている
+  static final ValueNotifier<bool> calling = ValueNotifier<bool>(false);
+
+  /// 戻ったときの「発信中」・おやすみ中（[RaimSleepOverlay]）が出ている
+  static final ValueNotifier<bool> sleep = ValueNotifier<bool>(false);
+
+  /// どちらかが変わったら知らせる
+  static final Listenable changes = Listenable.merge([calling, sleep]);
+
+  /// 暗い画面が出ていて、吹き出しを隠すとき true
+  static bool get covering => calling.value || sleep.value;
+
+  /// build や dispose の途中で書き換えると、聞いている側の setState が
+  /// 「組み立て中」とぶつかるので、その画面を描き終えてから書き換える。
+  /// 書き換えが後回しになっている間に別の値が来ても、最後の値が残るようにする
+  static final Map<ValueNotifier<bool>, bool> _latest = {};
+
+  static void set(ValueNotifier<bool> target, bool value) {
+    _latest[target] = value;
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.idle) {
+      target.value = value;
+      return;
+    }
+    binding.addPostFrameCallback((_) {
+      target.value = _latest[target] ?? target.value;
+    });
+    binding.ensureVisualUpdate();
+  }
+}
 
 /// Unity の準備ができるまで、ライムに電話をかけているような画面を出す（スマホのみ）。
 ///
 /// 以前は Unity の起動画面（Made with Unity）がそのまま見えていた。
 /// Unity の起動画面は切ってあり、代わりにこの画面を Unity の上に重ねる。
 /// 上のバーと入力欄はこの画面より手前にあるので、待っている間も文字は打てる。
+/// 会話の吹き出しはこの画面が出ている間は隠す（[RaimDarkScreen]）。
 ///
 /// Unity から準備完了が届いたら「つながりました」を少し見せてから消す。
 /// 何かの理由で届かなくても、[timeout] たったら消す。
@@ -44,6 +85,7 @@ class _RaimCallingOverlayState extends State<RaimCallingOverlay> {
       return;
     }
     UnityReadySignal.ready.addListener(_onReadyChanged);
+    RaimDarkScreen.set(RaimDarkScreen.calling, true);
     // この画面は Unity と一緒に出る。合図が来ないままにならないよう保険を始める
     UnityReadySignal.startWaiting();
     _timeoutTimer =
@@ -55,6 +97,7 @@ class _RaimCallingOverlayState extends State<RaimCallingOverlay> {
     UnityReadySignal.ready.removeListener(_onReadyChanged);
     _timeoutTimer?.cancel();
     _holdTimer?.cancel();
+    RaimDarkScreen.set(RaimDarkScreen.calling, false);
     super.dispose();
   }
 
@@ -67,7 +110,10 @@ class _RaimCallingOverlayState extends State<RaimCallingOverlay> {
     _timeoutTimer?.cancel();
     setState(() => _connected = connected);
     _holdTimer = Timer(connected ? _connectedHold : Duration.zero, () {
-      if (mounted) setState(() => _fading = true);
+      if (!mounted) return;
+      setState(() => _fading = true);
+      // 暗い画面が消え始めたら、吹き出しも一緒に戻す
+      RaimDarkScreen.set(RaimDarkScreen.calling, false);
     });
   }
 
@@ -105,7 +151,8 @@ class _RaimCallingOverlayState extends State<RaimCallingOverlay> {
 /// - [RaimSleepScreen.waking]：寝ているときに話しかけたので「発信中…」。輪が広がる
 /// - 起こしてつながったら「つながりました」を少し見せてから消す
 ///
-/// キャラの上に重ねるだけで、会話の履歴と入力欄はこの画面より手前にある。
+/// キャラの上に重ねる。入力欄はこの画面より手前にある。会話の吹き出しは
+/// この画面が出ている間は隠す（[RaimDarkScreen]。以前は手前に残っていた）。
 /// つなぎ直しているだけのときは出さない（入力欄の一言とぐるぐるだけ）。
 class RaimSleepOverlay extends StatefulWidget {
   const RaimSleepOverlay({super.key, required this.screen});
@@ -146,12 +193,18 @@ class _RaimSleepOverlayState extends State<RaimSleepOverlay> {
       _holdTimer?.cancel();
       setState(() => _connected = true);
       _holdTimer = Timer(_connectedHold, () {
-        if (mounted) setState(() => _visible = false);
+        if (mounted) _hide();
       });
       return;
     }
     // 寝ていたけれど裏のつなぎ直しでつながった：そのまま消す
+    _hide();
+  }
+
+  /// 暗い画面を消し始める。吹き出しも一緒に戻す
+  void _hide() {
     setState(() => _visible = false);
+    RaimDarkScreen.set(RaimDarkScreen.sleep, false);
   }
 
   void _show(RaimSleepScreen screen) {
@@ -160,12 +213,14 @@ class _RaimSleepOverlayState extends State<RaimSleepOverlay> {
     _shown = screen;
     _connected = false;
     _visible = true;
+    RaimDarkScreen.set(RaimDarkScreen.sleep, true);
     if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _holdTimer?.cancel();
+    RaimDarkScreen.set(RaimDarkScreen.sleep, false);
     super.dispose();
   }
 
