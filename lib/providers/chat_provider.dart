@@ -43,6 +43,14 @@ enum RaimSleepScreen {
   waking,
 }
 
+class _SendAttempt {
+  _SendAttempt(this.userMessage, this.images);
+
+  final Message userMessage;
+  final List<PendingImage> images;
+  bool retainedForRetry = false;
+}
+
 class ChatProvider extends ChangeNotifier implements ReassembleHandler {
   // ============================================================
   // 外部サービス
@@ -71,6 +79,8 @@ class ChatProvider extends ChangeNotifier implements ReassembleHandler {
   // _isLoading はAI返答待ち状態。
   // _currentStreamingMessage は text_chunk を追記中のAIメッセージ。
   final List<Message> _messages = [];
+  int _userSendSerial = 0;
+  ({Message error, _SendAttempt attempt})? _retryRequest;
 
   // 【追加・課題4】今回の返答で作った吹き出しだけを記録する。
   // 履歴の先頭に古い発言が追加されても、対象を見失わない。
@@ -149,6 +159,7 @@ class ChatProvider extends ChangeNotifier implements ReassembleHandler {
   // 通信開始時の番号と違っていたら、その結果は前のユーザーのもの。
   int _accountGeneration = 0;
   int _conversationGeneration = 0;
+  int? _switchingConversationGeneration;
   RaimConnectionState _connectionState = RaimConnectionState.connected;
   StreamSubscription<RaimConnectionState>? _stateSubscription;
 
@@ -252,13 +263,23 @@ class ChatProvider extends ChangeNotifier implements ReassembleHandler {
   }
   //メッセージの中身を編集されないようにするため。(読み取り専用)
   List<Message> get messages => List.unmodifiable(_messages);
+  int get userSendSerial => _userSendSerial;
+
+  Message? get latestSendError {
+    if (_messages.isEmpty) return null;
+    final last = _messages.last;
+    return last.isError ? last : null;
+  }
+
   String? get currentThreadId => _currentThreadId;
   List<ThreadSummary> get threads => List.unmodifiable(_threads);
   bool get isLoadingThreads => _isLoadingThreads;
   String? get threadError => _threadError;
   bool get hasMoreHistory => _hasMoreHistory;
   bool get isLoadingOlder => _isLoadingOlder;
-  bool get isLoading => _isLoading;
+  bool get isLoading => _isLoading || _isSwitchingThread;
+  bool get _isSwitchingThread =>
+      _switchingConversationGeneration == _conversationGeneration;
   String? get toolStatus => _toolStatus;
   RaimConnectionState get connectionState => _connectionState;
   bool get isUsingTool => _isUsingTool;
@@ -883,16 +904,22 @@ _toolStatus = null;
   // サーバーから error が届いた場合、エラーメッセージをチャット欄に表示する。
   // 途中のストリーミング状態や検索中表示もここで解除する。
   // 【変更】サーバーのエラーを、共通の失敗処理へ渡す。
-  void _handleError(LLMResponse response) {
+  static const _sendErrorText = 'うまく届かなかったみたい…。';
+
+  void _handleError(LLMResponse response, _SendAttempt? attempt) {
     if (response.raw['code'] == 'THREAD_DELETED') {
-      _handleThreadDeleted();
+      _handleThreadDeleted(attempt);
       return;
     }
-    _failCurrentResponse(
-      response.text.isNotEmpty
-          ? response.text
-          : 'エラーが発生しました',
+    final code = response.raw['code'];
+    final safeCode = code is String && RegExp(r'^[A-Z][A-Z0-9_]{0,47}$').hasMatch(code)
+        ? code
+        : 'unknown';
+    RaimLog.e(
+      '[ChatProvider] サーバー応答エラー code=$safeCode '
+      '詳細=${RaimLog.redact(response.text)}',
     );
+    _failCurrentResponse(_sendErrorText, attempt: attempt);
   }
 
   /// 送った会話がサーバーで消されていた（別の端末で消した など）。
@@ -901,14 +928,17 @@ _toolStatus = null;
   /// 以前はその ID で作り直されて、消した会話が復活していた。
   /// 画面の発言は残したまま新しい会話の ID に切り替え、送り直してもらう。
   /// （startNewThread だと、今送った発言まで画面から消えてしまう）
-  void _handleThreadDeleted() {
+  void _handleThreadDeleted(_SendAttempt? attempt) {
     final deletedId = _currentThreadId;
     _threads = _threads.where((t) => t.threadId != deletedId).toList();
     _currentThreadId = _generateThreadId();
     _historyCursor = null;
     _hasMoreHistory = false;
     RaimLog.d('[ChatProvider] 会話が消されていたので、新しい会話にしました');
-    _failCurrentResponse('この会話は消されていたので、新しい会話にしました。もう一度送ってください。');
+    _failCurrentResponse(
+      'この会話は消されていたので、新しい会話にしました。もう一度送ってください。',
+      attempt: attempt,
+    );
   }
 
   // 【追加】今回の途中の返答を取り消し、エラーだけを残す。
@@ -931,7 +961,7 @@ _toolStatus = null;
     notifyListeners();
   }
 
-  void _failCurrentResponse(String message) {
+  void _failCurrentResponse(String message, {_SendAttempt? attempt}) {
     // 出していない文は捨てる（吹き出しはエラーに置き換えるため）。
     // stopSpeaking より先に捨てないと、止めた拍子に全部出てしまう
     _bubbleSync.reset();
@@ -944,7 +974,6 @@ _toolStatus = null;
     _pendingPlannerCards.clear();
 
     _currentStreamingMessage = null;
-    _isLoading = false;
     _isThinking = false;
     _isUsingTool = false;
     _toolStatus = null;
@@ -954,17 +983,7 @@ _toolStatus = null;
     _unityBridge.sendToolState(isUsingTool: false);
     _unityBridge.sendError(message: message);
 
-    _messages.add(Message(
-      text: message,
-      role: MessageRole.assistant,
-      timestamp: DateTime.now(),
-      emotion: 'sad',
-      intensity: 0.5,
-      emotions: const {'sad': 1.0},
-      overallIntensity: 0.5,
-    ));
-
-    notifyListeners();
+    _addLocalError(message, attempt: attempt);
   }
  //最初に届く感情情報をUnityへ送る処理
  void _handleMetadata(LLMResponse response) {
@@ -1053,40 +1072,42 @@ _toolStatus = null;
     // 返事の途中で別の会話に切り替えたとき、古い返事の吹き出しを残さない
     _closeUnityBubble();
     final generation = ++_conversationGeneration;
+    _switchingConversationGeneration = generation;
+    _isLoading = false;
+    _isThinking = false;
+    _isUsingTool = false;
+    _toolStatus = null;
 
     // 【追加】前の会話の履歴取得状態を引き継がない。
     _isLoadingOlder = false;
-    _historyCursor = null;
-    _hasMoreHistory = false;
 
     // 【追加】前の会話の返答を、取り消し対象から外す。
     _pendingResponseMessages.clear();
 
     _audioAssembler.reset();
     _bubbleSync.reset();
-    await _audioQueue.reset();
-
-    // 【追加】音声停止の待機中にログアウトされた場合も止める。
-    if (generation != _conversationGeneration) return;
 
     _isLoadingThreads = true;
+    _threadError = null;
     notifyListeners();
 
     try {
+      await _audioQueue.reset();
+      if (generation != _conversationGeneration) return;
       final history = await service.fetchThreadHistory(threadId);
 
       if (generation != _conversationGeneration) return;
 
       _currentThreadId = threadId;
+      _clearRetryRequest();
       _messages.clear();
       _currentStreamingMessage = null;
       // 前の会話のカードで送った先は、開き直したら目立たせない
       _focusAt = null;
+      _hasMoreHistory = history?.hasMore ?? false;
+      _historyCursor = _hasMoreHistory ? history?.startIndex : null;
 
       if (history != null) {
-        _historyCursor = history.hasMore ? history.startIndex : null;
-        _hasMoreHistory = history.hasMore;
-
         _messages.addAll(history.messages.map(_toMessage));
         RaimLog.d(
           '[ChatProvider] スレッド切替: $threadId '
@@ -1101,6 +1122,7 @@ _toolStatus = null;
       }
     } finally {
       if (generation == _conversationGeneration) {
+        _switchingConversationGeneration = null;
         _isLoadingThreads = false;
         notifyListeners();
       }
@@ -1190,6 +1212,7 @@ _toolStatus = null;
 
       RaimLog.d('[ChatProvider] スレッド削除: $threadId');
     } catch (e) {
+      if (generation != _accountGeneration) return;
       RaimLog.d('[ChatProvider] スレッド削除に失敗: $e');
       _threadError = '会話を削除できませんでした';
     } finally {
@@ -1327,6 +1350,7 @@ _toolStatus = null;
 
   /// ライムから先に話す（話しかけ・予定の一言）。最後まで受け取れたら true。
   Future<bool> _speakFirst(Stream<LLMResponse> Function() send) async {
+    if (_isSwitchingThread) return false;
     final generation = _conversationGeneration;
     _prepareForReply();
     _isLoading = true;
@@ -1468,6 +1492,7 @@ _toolStatus = null;
     _currentThreadId = _generateThreadId();
     _historyCursor = null;
     _hasMoreHistory = false;
+    _clearRetryRequest();
     _messages.clear();
     _currentStreamingMessage = null;
     _isLoading = false;
@@ -1492,6 +1517,7 @@ _toolStatus = null;
     stopSpeaking();
 
     // 会話本文・会話ID・会話一覧を消す。
+    _clearRetryRequest();
     _messages.clear();
     _pendingPlannerCards.clear();
     _pendingReminder = null;
@@ -1531,8 +1557,10 @@ _toolStatus = null;
   String _generateThreadId() => 'thread-${const Uuid().v4()}';
   @override
   void reassemble() {
+    _conversationGeneration++;
     _audioAssembler.reset();
     _bubbleSync.reset();
+    _clearRetryRequest();
     _messages.clear();
     _currentStreamingMessage = null;
     _toolStatus = null;
@@ -1550,6 +1578,8 @@ _toolStatus = null;
   //メモリ圧迫の対策
   @override
   void dispose() {
+    _conversationGeneration++;
+    _clearRetryRequest();
     _stateSubscription?.cancel();
     try {
       _redialSource?.removeListener(_redialListener);
@@ -1601,6 +1631,37 @@ _toolStatus = null;
   /// クライアントでは安全側に2MiBを適用する。
   static const int maxTotalImageBytes = 2 * 1024 * 1024;
 
+  bool canRetry(Message error) =>
+      !isLoading && identical(error, _retryRequest?.error);
+
+  Future<void> retryMessage(Message error) async {
+    if (!canRetry(error)) return;
+    final attempt = _retryRequest!.attempt;
+    _retryRequest = null;
+    _messages
+      ..remove(error)
+      ..remove(attempt.userMessage);
+    await sendUserMessage(
+      attempt.userMessage.text,
+      pendingImages: attempt.images,
+      filePaths: attempt.userMessage.selectedImagePaths,
+    );
+  }
+
+  void _clearRetryRequest({bool keepError = false}) {
+    final retry = _retryRequest;
+    _retryRequest = null;
+    if (retry == null) return;
+    if (keepError) {
+      final index = _messages.indexOf(retry.error);
+      if (index >= 0) _messages[index] = retry.error.copyWith(canRetry: false);
+    }
+    final images = retry.attempt.images;
+    if (images.isNotEmpty) {
+      unawaited(_imageService.cleanupPendingImages(images));
+    }
+  }
+
   Future<void> sendUserMessage(
     String text, {
     List<PendingImage>? pendingImages,
@@ -1609,13 +1670,14 @@ _toolStatus = null;
     // 応答の生成中は新しい送信を受け付けない。
     // 受け付けると2つの応答が同じ吹き出しに混ざり、
     // 片方の chat_end でもう片方が打ち切られる。
-    if (_isLoading) {
+    if (isLoading) {
       RaimLog.d('[ChatProvider] 応答生成中のため送信を無視しました');
       return;
     }
 
     final generation = _conversationGeneration;
     final requestThreadId = _currentThreadId;
+    _clearRetryRequest(keepError: true);
 
     // 新しい送信を始める前に、途中メッセージと検索中表示をリセットする。
     //
@@ -1632,15 +1694,19 @@ _toolStatus = null;
       text: text,
       role: MessageRole.user,
       timestamp: DateTime.now(),
-      selectedImagePaths: filePaths, //受け取ったファイルパスをメッセージに記憶
+      selectedImagePaths:
+          filePaths == null ? null : List<String>.unmodifiable(filePaths),
     );
+    final imagesToUpload = List<PendingImage>.unmodifiable(
+      pendingImages ?? const [],
+    );
+    final attempt = _SendAttempt(userMessage, imagesToUpload);
     _messages.add(userMessage);
-    notifyListeners();
+    final sendSerial = ++_userSendSerial;
+    bool isCurrentSend() => generation == _conversationGeneration &&
+        sendSerial == _userSendSerial;
     // ────────────────────────────
 
-    final imagesToUpload = pendingImages == null
-        ? const <PendingImage>[]
-        : List<PendingImage>.from(pendingImages);
     // 修正: アップロード前に共通上限で拒否し、設定と同じ枚数を通知する。
     if (imagesToUpload.length > RaimConfig.maxImageCount) {
       _addLocalError('画像は${RaimConfig.maxImageCount}枚まで添付できます。');
@@ -1674,7 +1740,7 @@ _toolStatus = null;
       if (imagesToUpload.isNotEmpty) {
         final idToken = await _idTokenGetter();
         // 【追加】待機中にログアウトされたら、送信を続けない。
-        if (generation != _conversationGeneration) return;
+        if (!isCurrentSend()) return;
         if (idToken == null || idToken.isEmpty) {
           throw const FormatException('画像アップロードにはログインが必要です。');
         }
@@ -1684,9 +1750,10 @@ _toolStatus = null;
           images: imagesToUpload,
           userSub: userSub,
           requestId: requestId!,
+          cleanupAfterUpload: false,
         );
         // 【追加】アップロード待ちの間の切り替えも確認する。
-        if (generation != _conversationGeneration) return;
+        if (!isCurrentSend()) return;
         targetImages = uploaded.map((image) => image.toJson()).toList();
         RaimLog.d(
           '[ChatProvider] S3画像アップロード完了: '
@@ -1696,15 +1763,18 @@ _toolStatus = null;
       // 画像のアップロードなどを待っている間に会話が変わっていたら送らない。
       // 以前はここで確かめておらず、待っている間に別の会話を開くと、
       // 前の会話あての発言をそのまま送っていた（R-02）。
-      if (generation != _conversationGeneration) return;
+      if (!isCurrentSend()) return;
       if (requestThreadId != _currentThreadId) {
-        _failCurrentResponse('会話が切り替わったので、送りませんでした。');
+        _failCurrentResponse('会話が切り替わったから、送れなかったみたい…。');
         return;
       }
-      //20のmessageまで履歴に残す
-      final recentHistory = _messages.length > 21
-          ? _messages.sublist(_messages.length - 21, _messages.length - 1)
-          : _messages.sublist(0, _messages.length - 1);
+      // エラー表示と今回の発言は会話履歴として送らない。
+      final history = _messages
+          .where((message) => !message.isError && message != userMessage)
+          .toList();
+      final recentHistory = history.length > 20
+          ? history.sublist(history.length - 20)
+          : history;
       final responseEnded = await _receiveReply(
         _llmService.sendMessage(
           text,
@@ -1714,24 +1784,28 @@ _toolStatus = null;
           threadId: requestThreadId,
         ),
         generation,
+        attempt: attempt,
       );
 
       // 【変更】確定前に通信が終わった場合も、途中の本文を消す。
-      if (generation == _conversationGeneration && !responseEnded) {
-        _failCurrentResponse('返答を最後まで受信できませんでした。');
+      if (isCurrentSend() && !responseEnded) {
+        RaimLog.e('[ChatProvider] 返答を最後まで受信できませんでした');
+        _failCurrentResponse(_sendErrorText, attempt: attempt);
       }
     } catch (e) {
-      if (generation == _conversationGeneration) {
-        // 【変更】通信例外でも、サーバーエラーと同じ後片付けをする。
-        _failCurrentResponse('エラーが発生しました: $e');
+      if (isCurrentSend()) {
+        RaimLog.e('[ChatProvider] 送信に失敗 (${e.runtimeType})');
+        _failCurrentResponse(_sendErrorText, attempt: attempt);
       }
       //成功・失敗に関わらず必ず実行される後処理
     } finally {
       // エラー・時間切れ・旧形式の返事など、chat_end が来ないまま終わったときに
       // Windows の吹き出しの考え中の点を残さない
-      if (generation == _conversationGeneration) _endUnityThinking();
-      await _imageService.cleanupPendingImages(imagesToUpload);
-      if (generation == _conversationGeneration) {
+      if (isCurrentSend()) _endUnityThinking();
+      if (!attempt.retainedForRetry && imagesToUpload.isNotEmpty) {
+        await _imageService.cleanupPendingImages(imagesToUpload);
+      }
+      if (isCurrentSend()) {
         _isLoading = false;
         notifyListeners();
       }
@@ -1766,6 +1840,7 @@ _toolStatus = null;
     Stream<LLMResponse> replies,
     int generation, {
     bool quietErrors = false,
+    _SendAttempt? attempt,
   }) async {
     await for (final response in replies) {
       // 【変更】切り替え前の受信処理を終了する。
@@ -1777,7 +1852,7 @@ _toolStatus = null;
         return false;
       }
 
-      _handleResponse(response);
+      _handleResponse(response, attempt: attempt);
 
       // 【追加】エラー表示後に、別の失敗文を追加しない。
       if (response.isError) return true;
@@ -1813,14 +1888,22 @@ _toolStatus = null;
     }
   }
 
-  void _addLocalError(String text) {
-    _messages.add(Message(
+  void _addLocalError(String text, {_SendAttempt? attempt}) {
+    final error = Message(
       text: text,
       role: MessageRole.assistant,
       timestamp: DateTime.now(),
       emotion: 'sad',
       intensity: 0.5,
-    ));
+      emotions: const {'sad': 1.0},
+      isError: true,
+      canRetry: attempt != null,
+    );
+    if (attempt != null) {
+      attempt.retainedForRetry = true;
+      _retryRequest = (error: error, attempt: attempt);
+    }
+    _messages.add(error);
     notifyListeners();
   }
 
@@ -1829,7 +1912,7 @@ _toolStatus = null;
   // ============================================================
   // RAiM v2.2では metadata / text_chunk / audio_chunk / tool_call / chat_end が届く。
   // ここで type を見て、それぞれ専用の処理へ渡す。
-  void _handleResponse(LLMResponse response) {
+  void _handleResponse(LLMResponse response, {_SendAttempt? attempt}) {
     // サーバーが人格を知らせてきたら覚えておく（駅アラームの声に使う）
     final persona = response.persona;
     if (persona != null && persona.isNotEmpty && persona != _persona.value) {
@@ -1861,7 +1944,7 @@ _toolStatus = null;
       _handleLegacyChat(response);
     // error: サーバー側エラー通知
     } else if (response.isError) {
-      _handleError(response);
+      _handleError(response, attempt);
     // 想定していない type は落とさずログだけ出す
     } else {
       RaimLog.d('[ChatProvider] 未対応のメッセージ type: ${response.type}');

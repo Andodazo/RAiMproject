@@ -195,6 +195,7 @@ class _ChatInputState extends State<ChatInput> {
         context.select<ChatProvider, String?>((c) => c.connectionNotice);
     final reconnecting =
         context.select<ChatProvider, bool>((c) => c.showsReconnectingSpinner);
+    final isLoading = context.select<ChatProvider, bool>((c) => c.isLoading);
 
     return TapRegion(
       // 追加：入力欄の外を押したときにキーボードを閉じる
@@ -327,7 +328,9 @@ class _ChatInputState extends State<ChatInput> {
                 // 送信ボタン
                 Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8BC34A),
+                    color: isLoading
+                        ? const Color(0xFF616161)
+                        : const Color(0xFF8BC34A),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -343,7 +346,7 @@ class _ChatInputState extends State<ChatInput> {
                       // 送るまでの残り時間。押せばすぐ送る
                       ListenableBuilder(
                         listenable: _delayed,
-                        builder: (context, _) => !_delayed.isPending
+                        builder: (context, _) => isLoading || !_delayed.isPending
                             ? const SizedBox.shrink()
                             : SizedBox(
                                 width: 44,
@@ -362,19 +365,23 @@ class _ChatInputState extends State<ChatInput> {
                               ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.send, color: Colors.white),
-                        onPressed: () {
-                          // Androidでは送信ボタンを押した時点でフォーカスを外し、キーボードを閉じる。
-                          if (Platform.isAndroid) {
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            unawaited(
-                              SystemChannels.textInput.invokeMethod<void>(
-                                'TextInput.hide',
-                              ),
-                            );
-                          }
-                          _sendMessage();
-                        },
+                        color: Colors.white,
+                        disabledColor: Colors.white54,
+                        icon: const Icon(Icons.send),
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                // Androidでは送信時にキーボードを閉じる。
+                                if (Platform.isAndroid) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                  unawaited(
+                                    SystemChannels.textInput.invokeMethod<void>(
+                                      'TextInput.hide',
+                                    ),
+                                  );
+                                }
+                                _sendMessage();
+                              },
                       ),
                     ],
                   ),

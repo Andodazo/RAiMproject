@@ -9,6 +9,8 @@ import 'package:raim_prototype/providers/chat_provider.dart';
 
 import 'support/fakes.dart';
 
+const _sendErrorText = 'うまく届かなかったみたい…。';
+
 List<String> assistantTexts(ChatProvider chat) => chat.messages
     .where((m) => m.role == MessageRole.assistant)
     .map((m) => m.text)
@@ -44,7 +46,8 @@ void main() {
     expect(texts.any((t) => t.contains('前半の文')), isFalse,
         reason: '吹き出しが分かれた前の分の途中の文が残っている');
     expect(texts.any((t) => t.contains('後半の文')), isFalse, reason: '途中の文が残っている');
-    expect(texts, ['うまく返事を作れませんでした'], reason: 'エラーの知らせだけが残るはず');
+    expect(texts, [_sendErrorText], reason: 'エラーの知らせだけが残るはず');
+    expect(chat.messages.last.isError, isTrue);
     expect(chat.messages.first.text, 'こんにちは', reason: '送った発言まで消えている');
     expect(chat.isLoading, isFalse);
   });
@@ -63,14 +66,15 @@ void main() {
     expect(unity.errors, isNotEmpty, reason: 'Unity（Windows の吹き出し）に失敗を知らせていない');
   });
 
-  test('本文が来る前のエラーは、今までどおりエラーを出すだけ', () async {
+  test('本文が来る前のエラーも、利用者向けの文を出す', () async {
     final chat = build([
       {'type': 'error', 'text': '接続を新しくしました'},
     ]);
 
     await chat.sendUserMessage('こんにちは');
 
-    expect(assistantTexts(chat), contains('接続を新しくしました'));
+    expect(assistantTexts(chat), [_sendErrorText]);
+    expect(unity.errors, [_sendErrorText]);
     expect(chat.messages.first.text, 'こんにちは');
   });
 
@@ -94,7 +98,51 @@ void main() {
     await chat.sendUserMessage('1回目');
     await chat.sendUserMessage('2回目');
 
-    expect(chat.messages.map((m) => m.text), ['1回目', '1回目の返事。', '2回目', '失敗しました'],
+    expect(chat.messages.map((m) => m.text), ['1回目', '1回目の返事。', '2回目', _sendErrorText],
         reason: '消すのは失敗した返事の途中の文だけ');
+  });
+
+  test('通信に失敗した発言を再送し、古いエラーは再送できなくする', () async {
+    final llm = ScriptedLlm.sequence([
+      [
+        {'type': 'error', 'text': 'SocketException: offline'},
+      ],
+      [
+        {'type': 'text_chunk', 'text': '届いたよ。'},
+        {'type': 'chat_end'},
+      ],
+    ]);
+    final chat = ChatProvider(llm, unity, audioQueue: audio);
+    addTearDown(chat.dispose);
+
+    await chat.sendUserMessage('こんにちは');
+    final error = chat.messages.last;
+    expect(error.isError, isTrue);
+    expect(chat.canRetry(error), isTrue);
+
+    await chat.retryMessage(error);
+    await chat.retryMessage(error);
+
+    expect(llm.calls, 2);
+    expect(
+      chat.messages.where((m) => m.role == MessageRole.user).map((m) => m.text),
+      ['こんにちは'],
+    );
+    expect(chat.messages.last.text, '届いたよ。');
+    expect(chat.messages.last.isError, isFalse);
+    expect(chat.canRetry(error), isFalse);
+  });
+
+  test('別の発言を送ると古いエラーの再送を無効にする', () async {
+    final chat = build([{'type': 'error', 'text': 'SocketException'}]);
+    await chat.sendUserMessage('先の発言');
+    final firstError = chat.messages.last;
+    await chat.sendUserMessage('次の発言');
+
+    final errors = chat.messages.where((message) => message.isError).toList();
+    expect(errors, hasLength(2));
+    expect(errors.first.canRetry, isFalse);
+    expect(chat.canRetry(firstError), isFalse);
+    expect(chat.canRetry(errors.last), isTrue);
   });
 }

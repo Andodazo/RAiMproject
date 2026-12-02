@@ -26,6 +26,7 @@ import 'package:raim_prototype/services/voice/delayed_send.dart';
 import 'package:raim_prototype/models/planner_card.dart';
 import 'package:raim_prototype/widgets/chat_time.dart';
 import 'package:raim_prototype/widgets/memory_panel.dart';
+import 'package:raim_prototype/widgets/message_bubble.dart';
 import 'package:raim_prototype/widgets/planner_card_view.dart';
 import 'package:raim_prototype/widgets/planner_panel.dart';
 import 'package:raim_prototype/widgets/raim_calling_overlay.dart';
@@ -1649,7 +1650,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                   reverse: true,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   itemCount: messages.length,
-                  itemBuilder: (_, i) {
+                  itemBuilder: (itemContext, i) {
                     final index = messages.length - 1 - i;
                     final m = messages[index];
                     final isUser = m.role == MessageRole.user;
@@ -1678,29 +1679,49 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                                 fontSize: 11,
                               ),
                             ),
-                          Container(
-                          constraints: const BoxConstraints(maxWidth: 300),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 7,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isUser ? const Color(0xFF2E4A1E) : _bg2,
-                            borderRadius: BorderRadius.circular(8),
-                            // 前の会話のカードで開いた発言
-                            border: focused ? Border.all(color: _lime) : null,
-                          ),
-                          child: Text(
-                            // 予定のカードは本文が無いので、何を入れたかを出す
-                            m.plannerCard == null
-                                ? m.text
-                                : _plannerLogText(m.plannerCard!),
-                            style: const TextStyle(
-                              color: _text,
-                              fontSize: 12.5,
+                          GestureDetector(
+                            onLongPress: m.plannerCard == null && m.text.trim().isNotEmpty
+                                ? () => MessageBubble.copyText(itemContext, m.text)
+                                : null,
+                            child: Container(
+                              constraints: const BoxConstraints(maxWidth: 300),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 7,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isUser ? const Color(0xFF2E4A1E) : _bg2,
+                                borderRadius: BorderRadius.circular(8),
+                                // 前の会話のカードで開いた発言、または送信エラー。
+                                border: m.isError
+                                    ? Border.all(color: MessageBubble.errorBorderColor)
+                                    : focused
+                                        ? Border.all(color: _lime)
+                                        : null,
+                              ),
+                              child: Text(
+                                // 予定のカードは本文が無いので、何を入れたかを出す
+                                m.plannerCard == null
+                                    ? m.text
+                                    : _plannerLogText(m.plannerCard!),
+                                style: const TextStyle(
+                                  color: _text,
+                                  fontSize: 12.5,
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                          if (m.canRetry)
+                            TextButton(
+                              onPressed: chat.canRetry(m)
+                                  ? () => chat.retryMessage(m)
+                                  : null,
+                              style: TextButton.styleFrom(
+                                foregroundColor: _text,
+                                disabledForegroundColor: _mut,
+                              ),
+                              child: const Text('もう一度送る'),
+                            ),
                           // 予定のカードには時刻を付けない（直前の返事に付いている）
                           if (m.plannerCard == null)
                             Padding(

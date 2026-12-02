@@ -16,6 +16,7 @@ import 'package:raim_prototype/services/raim_server_service.dart';
 import 'package:raim_prototype/widgets/memory_panel.dart';
 import 'package:raim_prototype/widgets/planner_panel.dart';
 import 'package:raim_prototype/widgets/message_list.dart';
+import 'package:raim_prototype/widgets/message_bubble.dart';
 import 'package:raim_prototype/widgets/chat_input.dart';
 import 'package:raim_prototype/widgets/client_action_listener.dart';
 import 'package:raim_prototype/widgets/raim_calling_overlay.dart';
@@ -253,61 +254,104 @@ class ChatScreen extends StatelessWidget {
           ),
         ),
 
-        // メッセージリスト(中央〜下、透明背景)
-        // 入力欄に被らないよう bottom に余白を確保
-        Positioned(
-          left: 0,
-          right: 0,
-          top: mediaQuery.size.height * 0.45, // 画面中央あたりから
-          bottom: 90 + safeBottom, // 入力欄の高さぶん上に
-          child: ShaderMask(
-            // 上部をフェードアウト(キャラに自然に重なる効果)
-            shaderCallback: (Rect bounds) {
-              return const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black, Colors.black],
-                stops: [0.0, 0.2, 1.0],
-              ).createShader(bounds);
-            },
-            blendMode: BlendMode.dstIn,
-            child: const _HideWhileDarkScreen(child: MessageList()),
-          ),
-        ),
-
-        // 入力欄(最下部、半透明グラデーション)
-        Positioned(
+        // 入力欄とキーボードを除いた高さを会話一覧に使う。
+        Positioned.fill(
           bottom: keyboardBottom,
-          left: 0,
-          right: 0,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.0),
-                  Colors.black.withValues(alpha: 0.16),
-                  Colors.black.withValues(alpha: 0.28),
-                ],
-                stops: const [0.0, 0.4, 1.0],
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxTop = (constraints.maxHeight - 180.0)
+                        .clamp(0.0, constraints.maxHeight);
+                    final top = (mediaQuery.size.height * 0.45)
+                        .clamp(0.0, maxTop)
+                        .toDouble();
+                    return Padding(
+                      padding: EdgeInsets.only(top: top),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (bounds) {
+                              return const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black,
+                                  Colors.black,
+                                ],
+                                stops: [0.0, 0.2, 1.0],
+                              ).createShader(bounds);
+                            },
+                            blendMode: BlendMode.dstIn,
+                            child: const _HideWhileDarkScreen(
+                              child: MessageList(),
+                            ),
+                          ),
+                          if (_isMobile) _buildOfflineSendError(),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            padding: EdgeInsets.only(bottom: safeBottom, top: 20),
-            // 入力欄の外側をタップしたらフォーカスを外し、キーボードを閉じる。
-            // 入力欄タップ直後の誤反応を避けるため、画面全体の GestureDetector ではなく TapRegion を使う。
-            child: TapRegion(
-              onTapOutside: (_) {
-                FocusManager.instance.primaryFocus?.unfocus();
-              },
-              child: const ChatInput(),
-            ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.0),
+                      Colors.black.withValues(alpha: 0.16),
+                      Colors.black.withValues(alpha: 0.28),
+                    ],
+                    stops: const [0.0, 0.4, 1.0],
+                  ),
+                ),
+                padding: EdgeInsets.only(bottom: safeBottom, top: 20),
+                child: TapRegion(
+                  onTapOutside: (_) {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                  },
+                  child: const ChatInput(),
+                ),
+              ),
+            ],
           ),
         ),
 
         // 参考UI風の上部ヘッダー（メニュー・新しい会話・音量）
         _buildReferenceTopBar(context),
       ],
+    );
+  }
+
+  Widget _buildOfflineSendError() {
+    return ListenableBuilder(
+      listenable: RaimDarkScreen.changes,
+      builder: (context, _) {
+        if (RaimDarkScreen.calling.value || !RaimDarkScreen.sleep.value) {
+          return const SizedBox.shrink();
+        }
+        final chat = context.watch<ChatProvider>();
+        final error = chat.latestSendError;
+        if (chat.sleepScreen != RaimSleepScreen.sleeping || error == null) {
+          return const SizedBox.shrink();
+        }
+        // おやすみ中も、今の送信エラーだけは入力欄の上で確認できる。
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(8),
+            child: MessageBubble(
+              message: error,
+              onRetry: chat.canRetry(error) ? () => chat.retryMessage(error) : null,
+            ),
+          ),
+        );
+      },
     );
   }
 
