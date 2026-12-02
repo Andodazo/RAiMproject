@@ -271,7 +271,7 @@ class ChatScreen extends StatelessWidget {
               ).createShader(bounds);
             },
             blendMode: BlendMode.dstIn,
-            child: const MessageList(),
+            child: const _HideWhileDarkScreen(child: MessageList()),
           ),
         ),
 
@@ -644,5 +644,34 @@ class _ChatVisibilityReporterState extends State<_ChatVisibilityReporter> {
       }
     }
     return widget.child;
+  }
+}
+
+/// 「発信中」「おやすみ中」の暗い画面が出ている間、吹き出しを隠す（スマホのみ。2026-12-02）。
+///
+/// 以前は吹き出しが暗い画面より手前にあり、アプリに戻ったときの「発信中」に
+/// 吹き出しが残って見えていた。暗い画面が消え始めたら一緒にふわっと戻す。
+class _HideWhileDarkScreen extends StatelessWidget {
+  const _HideWhileDarkScreen({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: RaimDarkScreen.changes,
+      builder: (_, child) {
+        final covering = RaimDarkScreen.covering;
+        return IgnorePointer(
+          ignoring: covering,
+          child: AnimatedOpacity(
+            opacity: covering ? 0 : 1,
+            duration: const Duration(milliseconds: 300),
+            child: child,
+          ),
+        );
+      },
+      child: child,
+    );
   }
 }
