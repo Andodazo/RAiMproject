@@ -18,6 +18,18 @@ void main() {
     expect(s.sendMode, VoiceSendMode.delayed);
   });
 
+  test('吹き出しの感情は既定で出さず、ON にすると読み直しても残る', () async {
+    SharedPreferences.setMockInitialValues({});
+    final a = VoiceSettingsProvider();
+    await a.load();
+    expect(a.showEmotion, isFalse);
+    await a.setShowEmotion(true);
+
+    final b = VoiceSettingsProvider();
+    await b.load();
+    expect(b.showEmotion, isTrue);
+  });
+
   test('聞き取った文の送り方は保存され、読み直しても残る', () async {
     SharedPreferences.setMockInitialValues({});
     final a = VoiceSettingsProvider();

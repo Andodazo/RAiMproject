@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/chat_provider.dart';
+import 'package:raim_prototype/providers/voice_settings_provider.dart';
+import 'package:raim_prototype/widgets/chat_time.dart';
 import 'package:raim_prototype/widgets/message_bubble.dart';
 import 'package:raim_prototype/widgets/planner_card_view.dart';
 import 'package:raim_prototype/models/message.dart';
@@ -82,6 +84,9 @@ class _MessageListState extends State<MessageList> {
 
   @override
   Widget build(BuildContext context) {
+    // 吹き出しに「感情: …」を出すか（設定で切り替える）
+    final showEmotion =
+        context.select<VoiceSettingsProvider, bool>((s) => s.showEmotion);
     //chatproviderの状態変化を監視
     return Consumer<ChatProvider>(
       builder: (context, provider, child) {
@@ -209,10 +214,26 @@ class _MessageListState extends State<MessageList> {
 
             final message = messages[index];
 
-            // 予定のカード（入れたよ・予定に入れる？）
+            // 日付が変わる所（と一覧の先頭）に「今日」「昨日」「11月28日(金)」の区切りを入れる。
+            // 以前は区切りが無く、遡るといつの会話か分からなかった
+            final showDate = ChatTime.needsSeparator(
+                index > 0 ? messages[index - 1].timestamp : null,
+                message.timestamp);
+            Widget withDate(Widget child) => showDate
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ChatDateSeparator(timestamp: message.timestamp),
+                      child,
+                    ],
+                  )
+                : child;
+
+            // 予定のカード（入れたよ・予定に入れる？）。時刻は付けない（直前の返事に付いている）
             final plannerCard = message.plannerCard;
             if (plannerCard != null) {
-              return PlannerCardView(card: plannerCard);
+              return withDate(PlannerCardView(card: plannerCard));
             }
 
             // MessageBubble と同じ判定方法に変更
@@ -222,7 +243,7 @@ class _MessageListState extends State<MessageList> {
             final hasImages = message.selectedImagePaths != null && message.selectedImagePaths!.isNotEmpty;
 
             final focused = focusIndex == index;
-            return Container(
+            return withDate(Container(
               key: focused ? _focusKey : null,
               decoration: focused
                   ? BoxDecoration(
@@ -269,10 +290,13 @@ class _MessageListState extends State<MessageList> {
                     ),
                   ),          
                   //各メッセージを吹き出し表示。※ユーザーなら右・AIなら左の処理はmessage_bubbleが担当
-                  MessageBubble(message: messages[index]),
+                  MessageBubble(
+                    message: messages[index],
+                    showEmotion: showEmotion,
+                  ),
               ],
               ),
-            );
+            ));
           },
         );
       },

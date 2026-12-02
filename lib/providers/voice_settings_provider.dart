@@ -65,6 +65,7 @@ class VoiceSettingsProvider extends ChangeNotifier {
   static const _kNoiseGate = 'voice.noiseGate';
   static const _kCallerOnly = 'voice.callerOnly';
   static const _kGreetOnLaunch = 'app.greetOnLaunch';
+  static const _kShowEmotion = 'app.showEmotion';
 
   SharedPreferences? _prefs;
 
@@ -79,6 +80,13 @@ class VoiceSettingsProvider extends ChangeNotifier {
   NoiseGateMode _noiseGate = NoiseGateMode.weak;
   bool _callerOnly = true;
   bool _greetOnLaunch = true;
+  bool _showEmotion = false;
+
+  /// 吹き出しに「感情: happy」を出すか。既定は OFF。
+  ///
+  /// 以前は常に出していたが、感情の判定を確かめるためのもので普段は要らない。
+  /// 音声の設定ではないが、設定の置き場所がここしか無いので一緒に持つ。
+  bool get showEmotion => _showEmotion;
 
   /// アプリを開いたときに、ライムから一言話しかけるか。既定は ON。
   ///
@@ -152,6 +160,7 @@ class VoiceSettingsProvider extends ChangeNotifier {
     _weatherUsesLocation = prefs.getBool(_kWeatherUsesLocation) ?? false;
     _speechMuted = prefs.getBool(_kSpeechMuted) ?? false;
     _greetOnLaunch = prefs.getBool(_kGreetOnLaunch) ?? true;
+    _showEmotion = prefs.getBool(_kShowEmotion) ?? false;
 
     final sendName = prefs.getString(_kSendMode);
     _sendMode = VoiceSendMode.values.firstWhere(
@@ -197,6 +206,14 @@ class VoiceSettingsProvider extends ChangeNotifier {
     notifyListeners();
     await _prefs?.setBool(_kGreetOnLaunch, value);
     RaimLog.i('[Settings] 起動時の話しかけ: ${value ? "ON" : "OFF"}');
+  }
+
+  Future<void> setShowEmotion(bool value) async {
+    if (_showEmotion == value) return;
+    _showEmotion = value;
+    notifyListeners();
+    await _prefs?.setBool(_kShowEmotion, value);
+    RaimLog.i('[Settings] 吹き出しの感情: ${value ? "出す" : "出さない"}');
   }
 
   Future<void> setSpeechMuted(bool value) async {
