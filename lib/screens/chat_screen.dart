@@ -16,6 +16,7 @@ import 'package:raim_prototype/services/raim_server_service.dart';
 import 'package:raim_prototype/widgets/memory_panel.dart';
 import 'package:raim_prototype/widgets/planner_panel.dart';
 import 'package:raim_prototype/widgets/message_list.dart';
+import 'package:raim_prototype/widgets/message_bubble.dart';
 import 'package:raim_prototype/widgets/chat_input.dart';
 import 'package:raim_prototype/widgets/client_action_listener.dart';
 import 'package:raim_prototype/widgets/raim_calling_overlay.dart';
@@ -30,6 +31,7 @@ import 'package:raim_prototype/services/passkey_registration.dart';
 import 'package:raim_prototype/services/unity_communicator.dart';
 import 'package:raim_prototype/services/unity_ready_signal.dart';
 import 'package:raim_prototype/services/mobile_layout.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
@@ -70,7 +72,7 @@ class ChatScreen extends StatelessWidget {
         // キーボード表示時に画面全体が縮むのを防ぐ。
         // キャラクター表示や背景のサイズを固定したままにするため false にする。
         resizeToAvoidBottomInset: false,
-        backgroundColor: const Color(0xFF1a1a2e),
+        backgroundColor: RaimColors.base,
         body: _ChatVisibilityReporter(
           enabled: _isMobile,
           child: isWideScreen
@@ -188,8 +190,12 @@ class ChatScreen extends StatelessWidget {
       top: safeTop + 60, //上部三つのボタンの位置を変える
       left: 24,
       right: 24,
-      // スマホでは、このバーのすぐ下にライムの頭が来るよう Unity へ伝える
-      child: _isMobile ? _HeadLayoutReporter(child: bar) : bar,
+      // スマホでは、このバーのすぐ下にライムの頭が来るよう Unity へ伝える。
+      // 発信中は隠す（場所は残すので、ライムの頭の位置は変わらない）
+      child: _HideWhileDarkScreen(
+        when: () => RaimDarkScreen.dialing,
+        child: _isMobile ? _HeadLayoutReporter(child: bar) : bar,
+      ),
     );
   }
 
@@ -237,12 +243,14 @@ class ChatScreen extends StatelessWidget {
         // Layer 3: UI オーバーレイ
         // ====================================================
 
-        // 上部タイトル
+        // 上部タイトル（発信中は隠す）
         Positioned(
           top: safeTop,
           left: 0,
           right: 0,
-          child: Container(
+          child: _HideWhileDarkScreen(
+            when: () => RaimDarkScreen.dialing,
+            child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Image.asset(
               'assets/images/RAiM_logo_white.png',
@@ -251,63 +259,113 @@ class ChatScreen extends StatelessWidget {
               fit: BoxFit.contain, // ★アスペクト比（縦横比）の保ち方を指定
             ),
           ),
-        ),
-
-        // メッセージリスト(中央〜下、透明背景)
-        // 入力欄に被らないよう bottom に余白を確保
-        Positioned(
-          left: 0,
-          right: 0,
-          top: mediaQuery.size.height * 0.45, // 画面中央あたりから
-          bottom: 90 + safeBottom, // 入力欄の高さぶん上に
-          child: ShaderMask(
-            // 上部をフェードアウト(キャラに自然に重なる効果)
-            shaderCallback: (Rect bounds) {
-              return const LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Colors.transparent, Colors.black, Colors.black],
-                stops: [0.0, 0.2, 1.0],
-              ).createShader(bounds);
-            },
-            blendMode: BlendMode.dstIn,
-            child: const _HideWhileDarkScreen(child: MessageList()),
           ),
         ),
 
-        // 入力欄(最下部、半透明グラデーション)
-        Positioned(
+        // 入力欄とキーボードを除いた高さを会話一覧に使う。
+        Positioned.fill(
           bottom: keyboardBottom,
-          left: 0,
-          right: 0,
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.0),
-                  Colors.black.withValues(alpha: 0.16),
-                  Colors.black.withValues(alpha: 0.28),
-                ],
-                stops: const [0.0, 0.4, 1.0],
+          child: Column(
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final maxTop = (constraints.maxHeight - 180.0)
+                        .clamp(0.0, constraints.maxHeight);
+                    final top = (mediaQuery.size.height * 0.45)
+                        .clamp(0.0, maxTop)
+                        .toDouble();
+                    return Padding(
+                      padding: EdgeInsets.only(top: top),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ShaderMask(
+                            shaderCallback: (bounds) {
+                              return const LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  Colors.transparent,
+                                  Colors.black,
+                                  Colors.black,
+                                ],
+                                stops: [0.0, 0.2, 1.0],
+                              ).createShader(bounds);
+                            },
+                            blendMode: BlendMode.dstIn,
+                            child: _HideWhileDarkScreen(
+                              when: () => RaimDarkScreen.covering,
+                              child: const MessageList(),
+                            ),
+                          ),
+                          if (_isMobile) _buildOfflineSendError(),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-            padding: EdgeInsets.only(bottom: safeBottom, top: 20),
-            // 入力欄の外側をタップしたらフォーカスを外し、キーボードを閉じる。
-            // 入力欄タップ直後の誤反応を避けるため、画面全体の GestureDetector ではなく TapRegion を使う。
-            child: TapRegion(
-              onTapOutside: (_) {
-                FocusManager.instance.primaryFocus?.unfocus();
-              },
-              child: const ChatInput(),
-            ),
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.0),
+                      Colors.black.withValues(alpha: 0.16),
+                      Colors.black.withValues(alpha: 0.28),
+                    ],
+                    stops: const [0.0, 0.4, 1.0],
+                  ),
+                ),
+                padding: EdgeInsets.only(bottom: safeBottom, top: 20),
+                // 発信中は入力欄も隠す。おやすみ中は入力欄で起こすので残す
+                child: _HideWhileDarkScreen(
+                  when: () => RaimDarkScreen.dialing,
+                  unfocus: true,
+                  child: TapRegion(
+                    onTapOutside: (_) {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                    },
+                    child: const ChatInput(),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
 
         // 参考UI風の上部ヘッダー（メニュー・新しい会話・音量）
         _buildReferenceTopBar(context),
       ],
+    );
+  }
+
+  Widget _buildOfflineSendError() {
+    return ListenableBuilder(
+      listenable: RaimDarkScreen.changes,
+      builder: (context, _) {
+        if (RaimDarkScreen.calling.value || !RaimDarkScreen.sleep.value) {
+          return const SizedBox.shrink();
+        }
+        final chat = context.watch<ChatProvider>();
+        final error = chat.latestSendError;
+        if (chat.sleepScreen != RaimSleepScreen.sleeping || error == null) {
+          return const SizedBox.shrink();
+        }
+        // おやすみ中も、今の送信エラーだけは入力欄の上で確認できる。
+        return Align(
+          alignment: Alignment.bottomCenter,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(8),
+            child: MessageBubble(
+              message: error,
+              onRetry: chat.canRetry(error) ? () => chat.retryMessage(error) : null,
+            ),
+          ),
+        );
+      },
     );
   }
 
@@ -447,15 +505,15 @@ class ChatScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF172433),
+          backgroundColor: RaimColors.panel,
           title: const Text(
             'ログアウトしますか？',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: RaimColors.text),
           ),
           content: const Text(
-            '保存済みの認証情報を削除して、RAiMアプリを終了します。'
-            '次回起動時はCognito認証から開始します。',
-            style: TextStyle(color: Colors.white70),
+            'ログインの情報を消して、アプリを閉じます。'
+            '次に開いた時は、ログインからになります。',
+            style: TextStyle(color: RaimColors.textSub),
           ),
           actions: [
             TextButton(
@@ -647,12 +705,23 @@ class _ChatVisibilityReporterState extends State<_ChatVisibilityReporter> {
   }
 }
 
-/// 「発信中」「おやすみ中」の暗い画面が出ている間、吹き出しを隠す（スマホのみ。2026-12-02）。
+/// 「発信中」「おやすみ中」の暗い画面が出ている間、中身を隠す（スマホのみ）。
 ///
-/// 以前は吹き出しが暗い画面より手前にあり、アプリに戻ったときの「発信中」に
-/// 吹き出しが残って見えていた。暗い画面が消え始めたら一緒にふわっと戻す。
+/// 2026-12-02: 吹き出しが暗い画面より手前にあり、戻ったときの「発信中」に残って見えていた。
+/// 2026-12-04: 発信中はロゴ・上のバー・入力欄も隠す（[when] で何を見て隠すか決める）。
+/// 暗い画面が消え始めたら一緒にふわっと戻す。場所は残すので、並びは動かない。
 class _HideWhileDarkScreen extends StatelessWidget {
-  const _HideWhileDarkScreen({required this.child});
+  const _HideWhileDarkScreen({
+    required this.when,
+    required this.child,
+    this.unfocus = false,
+  });
+
+  /// true の間は隠す
+  final bool Function() when;
+
+  /// 隠すときに入力欄のフォーカスを外す（キーボードを閉じる）
+  final bool unfocus;
 
   final Widget child;
 
@@ -661,7 +730,12 @@ class _HideWhileDarkScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: RaimDarkScreen.changes,
       builder: (_, child) {
-        final covering = RaimDarkScreen.covering;
+        final covering = when();
+        if (covering && unfocus) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          );
+        }
         return IgnorePointer(
           ignoring: covering,
           child: AnimatedOpacity(

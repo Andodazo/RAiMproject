@@ -17,17 +17,19 @@ import 'package:raim_prototype/providers/planner_controller.dart';
 import 'package:raim_prototype/services/planner/device_calendar.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/widgets/planner_memo_panel.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 class PlannerCardView extends StatelessWidget {
   const PlannerCardView({
     super.key,
     required this.card,
     this.compact = false,
-    this.textColor = const Color(0xFF1F2328),
-    this.mutedColor = const Color(0xFF5B6570),
-    this.accentColor = const Color(0xFF4D7C0F),
-    this.background = const Color(0xFFF1F6E8),
-    this.borderColor = const Color(0xFFCFE3A8),
+    // 以前は明るい黄緑のカードだったが、吹き出しと同じ暗い半透明＋ライム色にそろえた（2026-12-04）
+    this.textColor = RaimColors.text,
+    this.mutedColor = RaimColors.textSub,
+    this.accentColor = RaimColors.lime,
+    this.background = RaimColors.glass,
+    this.borderColor = RaimColors.glassEdge,
     this.onOpenMemos,
     this.onOpenedTalk,
     this.showCalendarButton,

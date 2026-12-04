@@ -11,6 +11,8 @@ class Message {
   final List<String>? selectedImagePaths;
   final Map<String, double> emotions;
   final double overallIntensity;
+  final bool isError;
+  final bool canRetry;
 
   /// 予定のカード（入れたよ・予定に入れる？）。ふつうの発言では null。
   /// カードのときは text が空で、ライムの返事のあとに並ぶ
@@ -26,6 +28,8 @@ class Message {
     this.emotions = const {'neutral': 1.0},
     this.overallIntensity = 0.5,
     this.plannerCard,
+    this.isError = false,
+    this.canRetry = false,
   });
 
   // ============================================================
@@ -49,6 +53,8 @@ class Message {
     Map<String, double>? emotions,
     double? overallIntensity,
     PlannerCard? plannerCard,
+    bool? isError,
+    bool? canRetry,
   }) {
     return Message(
       text: text ?? this.text,
@@ -60,6 +66,8 @@ class Message {
       emotions: emotions ?? this.emotions,
       overallIntensity: overallIntensity ?? this.overallIntensity,
       plannerCard: plannerCard ?? this.plannerCard,
+      isError: isError ?? this.isError,
+      canRetry: canRetry ?? this.canRetry,
     );
   }
 }

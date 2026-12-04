@@ -6,6 +6,7 @@
 // 履歴の時刻はサーバーから UTC で届く（DateTime.tryParse で isUtc の DateTime になる）。
 // そのまま時と分を読むと 9時間ずれるので、必ず toLocal() してから使う。
 import 'package:flutter/material.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 class ChatTime {
   ChatTime._();
@@ -55,8 +56,9 @@ class ChatDateSeparator extends StatelessWidget {
   const ChatDateSeparator({
     super.key,
     required this.timestamp,
-    this.color = Colors.white60,
-    this.background = const Color(0x33000000),
+    // 3D の背景に溶けて読みにくかったので、半透明の暗い帯を敷く（2026-12-04）
+    this.color = RaimColors.textSub,
+    this.background = RaimColors.glass,
     this.fontSize = 11.5,
   });
 

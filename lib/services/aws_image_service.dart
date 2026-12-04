@@ -35,6 +35,7 @@ class AwsImageService {
     required List<PendingImage> images,
     required String userSub,
     required String requestId,
+    bool cleanupAfterUpload = true,
   }) async {
     if (images.isEmpty) return const [];
     if (images.length > RaimConfig.maxImageCount) {
@@ -69,8 +70,8 @@ class AwsImageService {
       }
       return uploaded;
     } finally {
-      // 圧縮済みの一時ファイルはS3への送信後に削除する。
-      await cleanupPendingImages(images);
+      // 再送用に保持する呼び出し元は自分で一時ファイルを片付ける。
+      if (cleanupAfterUpload) await cleanupPendingImages(images);
     }
   }
 

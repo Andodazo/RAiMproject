@@ -24,6 +24,7 @@ import 'package:raim_prototype/services/approx_location.dart';
 import 'package:raim_prototype/services/mic_stream_service.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/services/voice/delayed_send.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// 置く場所ごとの色。
 class VoiceSettingsPalette {
@@ -47,12 +48,12 @@ class VoiceSettingsPalette {
 
   /// スマホのメニューと同じ、黒地に白の配色。
   static const dark = VoiceSettingsPalette(
-    text: Colors.white,
-    muted: Color(0xB3FFFFFF),
-    accent: Color(0xFFB7F35A),
-    error: Color(0xFFFF8A80),
-    line: Color(0x33FFFFFF),
-    surface: Color(0xFF1B1F26),
+    text: RaimColors.text,
+    muted: RaimColors.textSub,
+    accent: RaimColors.lime,
+    error: RaimColors.warn,
+    line: RaimColors.line,
+    surface: RaimColors.panel,
   );
 }
 
@@ -61,7 +62,7 @@ Future<void> showVoiceSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xF2111418),
+    backgroundColor: RaimColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),

@@ -22,6 +22,7 @@ import 'package:raim_prototype/services/planner/device_calendar.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/widgets/planner_memo_panel.dart';
 import 'package:raim_prototype/widgets/voice_settings_panel.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// 「予定とメモ」のタブ
 enum PlannerTab { schedule, memo }
@@ -32,7 +33,7 @@ Future<void> showPlannerSheet(BuildContext context, {PlannerTab tab = PlannerTab
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xF2111418),
+    backgroundColor: RaimColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -172,7 +173,7 @@ class _PlannerPanelState extends State<PlannerPanel> {
       return Padding(
         padding: const EdgeInsets.only(right: 6),
         child: ChoiceChip(
-          label: Text(label, style: TextStyle(fontSize: 12 * _fs, color: selected ? _p.surface : Colors.black)),
+          label: Text(label, style: TextStyle(fontSize: 12 * _fs, color: selected ? RaimColors.onLime : _p.text)),
           selected: selected,
           showCheckmark: false,
           selectedColor: _p.accent,
@@ -740,7 +741,7 @@ class _PlannerEditorState extends State<_PlannerEditor> {
   }
 
   Widget _chip(String label, String date) => ActionChip(
-        label: Text(label, style: TextStyle(color: _date == date ? _p.surface : Colors.black, fontSize: 11 * _fs)),
+        label: Text(label, style: TextStyle(color: _date == date ? RaimColors.onLime : _p.text, fontSize: 11 * _fs)),
         backgroundColor: _date == date ? _p.accent : Colors.transparent,
         side: BorderSide(color: _date == date ? _p.accent : _p.line),
         visualDensity: VisualDensity.compact,

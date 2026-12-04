@@ -20,6 +20,8 @@ import 'package:raim_prototype/services/voice/delayed_send.dart';
 import 'package:raim_prototype/services/wake_cue.dart';
 import 'package:raim_prototype/services/wake_word_service.dart';
 import 'package:raim_prototype/config/raim_config.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
+import 'package:raim_prototype/widgets/press_scale.dart';
 
 class ChatInput extends StatefulWidget {
   const ChatInput({super.key});
@@ -165,6 +167,11 @@ class _ChatInputState extends State<ChatInput> {
     //テキストも画像も両方空っぽなら何もせず終了
     if (text.isEmpty && !hasImage) return;
 
+    // スマホでは送れた時に軽く震わせて、押せたことを手に伝える
+    if (Platform.isAndroid || Platform.isIOS) {
+      unawaited(HapticFeedback.lightImpact());
+    }
+
     // 本文・画像パス・画像データは出さない。件数だけ記録する。
     RaimLog.d(
       '[ChatInput] 送信 ${RaimLog.size(text)}, '
@@ -195,6 +202,7 @@ class _ChatInputState extends State<ChatInput> {
         context.select<ChatProvider, String?>((c) => c.connectionNotice);
     final reconnecting =
         context.select<ChatProvider, bool>((c) => c.showsReconnectingSpinner);
+    final isLoading = context.select<ChatProvider, bool>((c) => c.isLoading);
 
     return TapRegion(
       // 追加：入力欄の外を押したときにキーボードを閉じる
@@ -222,7 +230,7 @@ class _ChatInputState extends State<ChatInput> {
                           child: Text(
                             'このまま送ります（入力欄を触ると止まります）',
                             style: TextStyle(
-                              color: Color(0xFFB7F35A),
+                              color: RaimColors.lime,
                               fontSize: 12,
                             ),
                           ),
@@ -232,7 +240,7 @@ class _ChatInputState extends State<ChatInput> {
                           child: const Text(
                             '送らない',
                             style: TextStyle(
-                              color: Colors.white70,
+                              color: RaimColors.textSub,
                               fontSize: 12,
                             ),
                           ),
@@ -263,8 +271,8 @@ class _ChatInputState extends State<ChatInput> {
                       textInputAction: TextInputAction.newline,
                       minLines: 1,
                       maxLines: 4,
-                      style: const TextStyle(color: Colors.white, fontSize: 15),
-                      cursorColor: Colors.white,
+                      style: const TextStyle(color: RaimColors.text, fontSize: 15),
+                      cursorColor: RaimColors.lime,
                       decoration: InputDecoration(
                         hintText: _hint(voice, heard, connection),
                         // つなぎ直している間は、左にぐるぐるを出す（文字は hintText。2026-11-13）
@@ -282,8 +290,8 @@ class _ChatInputState extends State<ChatInput> {
                                       ? Icons.stop_circle_rounded
                                       : Icons.mic_rounded,
                                   color: talking
-                                      ? const Color(0xFFB7F35A)
-                                      : Colors.white70,
+                                      ? RaimColors.lime
+                                      : RaimColors.textSub,
                                 ),
                                 onPressed: talking || voice.canTalk
                                     ? () => voice.toggleTalk()
@@ -292,25 +300,27 @@ class _ChatInputState extends State<ChatInput> {
 
                         hintStyle: TextStyle(
                           color: talking || voice.sttNotice != null
-                              ? const Color(0xFFB7F35A)
+                              ? RaimColors.lime
                               : voice.sttError != null
-                              ? const Color(0xFFFF8A80)
-                              : Colors.white.withValues(alpha: 0.5),
+                              ? RaimColors.warn
+                              : RaimColors.textSub,
                         ),
+                        // 上のバーと同じ、暗い半透明の地にライム色の細い枠（2026-12-04）。
+                        // 以前は白の半透明に白い枠で、上のバーと作りが違っていた
                         filled: true,
-                        fillColor: Colors.white.withValues(alpha: 0.15),
+                        fillColor: RaimColors.glass,
                         enabledBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
-                          borderSide: BorderSide(
-                            color: Colors.white.withValues(alpha: 0.3),
-                            width: 1,
+                          borderSide: const BorderSide(
+                            color: RaimColors.glassEdge,
+                            width: 1.5,
                           ),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(24),
                           borderSide: const BorderSide(
-                            color: Colors.white,
-                            width: 1.5,
+                            color: RaimColors.lime,
+                            width: 2,
                           ),
                         ),
                         contentPadding: const EdgeInsets.symmetric(
@@ -325,9 +335,12 @@ class _ChatInputState extends State<ChatInput> {
                 const SizedBox(width: 8),
 
                 // 送信ボタン
-                Container(
+                PressScale(
+                  child: Container(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF8BC34A),
+                    color: isLoading
+                        ? RaimColors.panelHigh
+                        : RaimColors.lime,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
@@ -343,7 +356,7 @@ class _ChatInputState extends State<ChatInput> {
                       // 送るまでの残り時間。押せばすぐ送る
                       ListenableBuilder(
                         listenable: _delayed,
-                        builder: (context, _) => !_delayed.isPending
+                        builder: (context, _) => isLoading || !_delayed.isPending
                             ? const SizedBox.shrink()
                             : SizedBox(
                                 width: 44,
@@ -356,28 +369,34 @@ class _ChatInputState extends State<ChatInput> {
                                       CircularProgressIndicator(
                                         value: value,
                                         strokeWidth: 3,
-                                        color: Colors.white,
+                                        color: RaimColors.onLime,
                                       ),
                                 ),
                               ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.send, color: Colors.white),
-                        onPressed: () {
-                          // Androidでは送信ボタンを押した時点でフォーカスを外し、キーボードを閉じる。
-                          if (Platform.isAndroid) {
-                            FocusManager.instance.primaryFocus?.unfocus();
-                            unawaited(
-                              SystemChannels.textInput.invokeMethod<void>(
-                                'TextInput.hide',
-                              ),
-                            );
-                          }
-                          _sendMessage();
-                        },
+                        // ライム色のボタンなので、アイコンは黒
+                        color: RaimColors.onLime,
+                        disabledColor: RaimColors.textFaint,
+                        icon: const Icon(Icons.send),
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                // Androidでは送信時にキーボードを閉じる。
+                                if (Platform.isAndroid) {
+                                  FocusManager.instance.primaryFocus?.unfocus();
+                                  unawaited(
+                                    SystemChannels.textInput.invokeMethod<void>(
+                                      'TextInput.hide',
+                                    ),
+                                  );
+                                }
+                                _sendMessage();
+                              },
                       ),
                     ],
                   ),
+                ),
                 ),
               ],
             ),
@@ -421,7 +440,7 @@ class _SelectedImagePreview extends StatelessWidget {
                         height: 70,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white30, width: 1.5),
+                          border: Border.all(color: RaimColors.textFaint, width: 1.5),
                           image: DecorationImage(
                             image: FileImage(File(imagePath)),
                             fit: BoxFit.cover,
@@ -436,12 +455,12 @@ class _SelectedImagePreview extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: const BoxDecoration(
-                              color: Colors.black87,
+                              color: RaimColors.onLime,
                               shape: BoxShape.circle,
                             ),
                             child: const Icon(
                               Icons.close,
-                              color: Colors.white,
+                              color: RaimColors.text,
                               size: 14,
                             ),
                           ),
@@ -565,7 +584,7 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
   Widget build(BuildContext context) {
     return PopupMenuButton<String>(
       tooltip: 'メニュー',
-      color: Colors.black.withValues(alpha: 0.88),
+      color: RaimColors.panel,
       offset: const Offset(0, 56),
       onOpened: _removeFocus,
       onCanceled: _removeFocus,
@@ -608,12 +627,12 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
               Icon(
                 Icons.info_outline,
                 size: 20,
-                color: Colors.white, // ★ アイコンを白にする
+                color: RaimColors.text, // ★ アイコンを白にする
               ),
               SizedBox(width: 8),
               Text(
                 'クレジット表記',
-                style: TextStyle(color: Colors.white), // ★ 文字を白にする
+                style: TextStyle(color: RaimColors.text), // ★ 文字を白にする
               ),
             ],
           ),
@@ -624,9 +643,9 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
             value: 'station_alarm',
             child: Row(
               children: [
-                Icon(Icons.train_rounded, color: Colors.white70),
+                Icon(Icons.train_rounded, color: RaimColors.textSub),
                 SizedBox(width: 12),
-                Text('駅アラーム', style: TextStyle(color: Colors.white)),
+                Text('駅アラーム', style: TextStyle(color: RaimColors.text)),
               ],
             ),
           ),
@@ -636,9 +655,9 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
           value: 'settings',
           child: Row(
             children: [
-              Icon(Icons.settings_rounded, color: Colors.white70),
+              Icon(Icons.settings_rounded, color: RaimColors.textSub),
               SizedBox(width: 12),
-              Text('設定', style: TextStyle(color: Colors.white)),
+              Text('設定', style: TextStyle(color: RaimColors.text)),
             ],
           ),
         ),
@@ -647,9 +666,9 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
             value: 'planner',
             child: Row(
               children: [
-                Icon(Icons.event_note_outlined, color: Colors.white70),
+                Icon(Icons.event_note_outlined, color: RaimColors.textSub),
                 SizedBox(width: 12),
-                Text('予定とメモ', style: TextStyle(color: Colors.white)),
+                Text('予定とメモ', style: TextStyle(color: RaimColors.text)),
               ],
             ),
           ),
@@ -658,9 +677,9 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
             value: 'account_settings',
             child: Row(
               children: [
-                Icon(Icons.manage_accounts_outlined, color: Colors.white70),
+                Icon(Icons.manage_accounts_outlined, color: RaimColors.textSub),
                 SizedBox(width: 12),
-                Text('アカウント設定', style: TextStyle(color: Colors.white)),
+                Text('アカウント設定', style: TextStyle(color: RaimColors.text)),
               ],
             ),
           ),
@@ -669,9 +688,9 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
             value: 'memory',
             child: Row(
               children: [
-                Icon(Icons.psychology_outlined, color: Colors.white70),
+                Icon(Icons.psychology_outlined, color: RaimColors.textSub),
                 SizedBox(width: 12),
-                Text('ライムが覚えていること', style: TextStyle(color: Colors.white)),
+                Text('ライムが覚えていること', style: TextStyle(color: RaimColors.text)),
               ],
             ),
           ),
@@ -680,18 +699,18 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
           value: 'passkey',
           child: Row(
             children: [
-              Icon(Icons.key_rounded, color: Colors.white70),
+              Icon(Icons.key_rounded, color: RaimColors.textSub),
               SizedBox(width: 12),
               // 修正: 以前は「（登録済み）」を項目名の後ろに付けていた。下の行に出す。
               Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text('パスキーを登録する', style: TextStyle(color: Colors.white)),
+                  Text('パスキーを登録する', style: TextStyle(color: RaimColors.text)),
                   if (_passkeyRegistered)
                     Text(
                       '登録済み',
-                      style: TextStyle(color: Color(0xFFB7F35A), fontSize: 12),
+                      style: TextStyle(color: RaimColors.lime, fontSize: 12),
                     ),
                 ],
               ),
@@ -703,9 +722,9 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
           value: 'logout',
           child: Row(
             children: [
-              Icon(Icons.logout_rounded, color: Colors.white70),
+              Icon(Icons.logout_rounded, color: RaimColors.textSub),
               SizedBox(width: 12),
-              Text('ログアウトして終了', style: TextStyle(color: Colors.white)),
+              Text('ログアウトして終了', style: TextStyle(color: RaimColors.text)),
             ],
           ),
         ),
@@ -718,16 +737,16 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(
-              color: const Color(0xFF172433).withValues(alpha: 0.72),
+              color: RaimColors.glass,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: const Color(0xFFB7F35A).withValues(alpha: 0.42),
+                color: RaimColors.glassEdge,
                 width: 2,
               ),
             ),
             child: const Icon(
               Icons.menu_rounded,
-              color: Colors.white70,
+              color: RaimColors.textSub,
               size: 24,
             ),
           ),
@@ -744,14 +763,14 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF121212),
+          backgroundColor: RaimColors.panel,
           title: const Row(
             children: [
-              Icon(Icons.record_voice_over, color: Colors.blue),
+              Icon(Icons.record_voice_over, color: RaimColors.lime),
               SizedBox(width: 8),
               Text(
                 'クレジット表記',
-                style: TextStyle(color: Colors.white, fontSize: 18),
+                style: TextStyle(color: RaimColors.text, fontSize: 18),
               ),
             ],
           ),
@@ -766,66 +785,79 @@ class _ChatMenuButtonState extends State<ChatMenuButton> {
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Colors.white,
+                    color: RaimColors.text,
                   ),
                 ),
                 SizedBox(height: 4),
                 // 必要に応じて使用している音声モデルを追加
                 Text(
                   '・VOICEVOX: 春日部つむぎ',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
                 // ライムの声（自作の声）は Style-Bert-VITS2 が AGPL-3.0 なので、ソースの場所も出す
                 SizedBox(height: 4),
                 Text(
                   '・ライムの声：Style-Bert-VITS2（litagin02、AGPL-3.0）',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '・BERT：ku-nlp/deberta-v2-large-japanese-char-wwm（CC BY-SA 4.0）',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '・読み：Open JTalk（名古屋工業大学）、NAIST Japanese Dictionary（奈良先端科学技術大学院大学）',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '・声のソース：https://github.com/Andodazo/raim_aws/tree/main/raim_tts_sbv2_lambda',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
 
-                Divider(height: 24, color: Colors.white24), //区切り線
+                Divider(height: 24, color: RaimColors.line), //区切り線
                 Text(
                   '音声認識',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Colors.white,
+                    color: RaimColors.text,
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '・Vosk（Alpha Cephei、Apache License 2.0）',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
-                Divider(height: 24, color: Colors.white24),
+                Divider(height: 24, color: RaimColors.line),
                 Text(
                   '駅データ',
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
-                    color: Colors.white,
+                    color: RaimColors.text,
                   ),
                 ),
                 SizedBox(height: 4),
                 Text(
                   '・station_database（Seo-4d696b75、CC BY 4.0）',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: RaimColors.textSub),
                 ),
-                Divider(height: 24, color: Colors.white24),
+                Divider(height: 24, color: RaimColors.line),
+                Text(
+                  'フォント',
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 14,
+                    color: RaimColors.text,
+                  ),
+                ),
+                SizedBox(height: 4),
+                Text(
+                  '・Zen Maru Gothic（The Zen Maru Gothic Project Authors、SIL Open Font License 1.1）',
+                  style: TextStyle(color: RaimColors.textSub),
+                ),
               ],
             ),
           ),
@@ -875,7 +907,7 @@ class ChatNewConversationButton extends StatelessWidget {
           children: [
             Icon(
               Icons.chat_bubble_outline_rounded,
-              color: Colors.white,
+              color: RaimColors.text,
               size: isWide ? 20 : 18,
             ),
             const SizedBox(width: 10),
@@ -884,7 +916,7 @@ class ChatNewConversationButton extends StatelessWidget {
                 '新しい会話',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: RaimColors.text,
                   fontSize: isWide ? 15 : 14,
                   fontWeight: FontWeight.w700,
                 ),
@@ -892,7 +924,7 @@ class ChatNewConversationButton extends StatelessWidget {
             ),
             Icon(
               Icons.keyboard_arrow_down_rounded,
-              color: Colors.white70,
+              color: RaimColors.textSub,
               size: isWide ? 24 : 22,
             ),
           ],
@@ -910,19 +942,22 @@ class _AttachImageButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white.withValues(alpha: 0.15),
-      shape: CircleBorder(
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.3), width: 1),
+    return PressScale(
+      child: Material(
+      // 入力欄と同じ、暗い半透明の地にライム色の細い枠
+      color: RaimColors.glass,
+      shape: const CircleBorder(
+        side: BorderSide(color: RaimColors.glassEdge, width: 1.5),
       ),
       clipBehavior: Clip.antiAlias,
       child: IconButton(
         tooltip: '画像を添える',
-        icon: const Icon(Icons.photo_camera_rounded, color: Colors.white70),
+        icon: const Icon(Icons.photo_camera_rounded, color: RaimColors.textSub),
         onPressed: () {
           FocusManager.instance.primaryFocus?.unfocus();
           showImageSourceSelector(context);
         },
+      ),
       ),
     );
   }
@@ -957,7 +992,7 @@ class ChatVolumeButton extends StatelessWidget {
         },
         child: Icon(
           muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
-          color: muted ? Colors.white54 : Colors.white,
+          color: muted ? RaimColors.textFaint : RaimColors.text,
           size: isWide ? 26 : 24,
         ),
       ),
@@ -987,11 +1022,12 @@ class _ChatGlassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final borderColor = const Color(0xFFB7F35A).withValues(alpha: 0.42);
+    final borderColor = RaimColors.glassEdge;
 
-    final backgroundColor = const Color(0xFF2C475F).withValues(alpha: 0.72);
+    final backgroundColor = RaimColors.glass;
 
-    return ClipRRect(
+    return PressScale(
+      child: ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 1.6, sigmaY: 1.6),
@@ -1013,9 +1049,7 @@ class _ChatGlassButton extends StatelessWidget {
                 boxShadow: isAccent
                     ? [
                         BoxShadow(
-                          color: const Color(
-                            0xFFB7F35A,
-                          ).withValues(alpha: 0.12),
+                          color: RaimColors.lime.withValues(alpha: 0.12),
                           blurRadius: 14,
                           spreadRadius: 1,
                         ),
@@ -1026,6 +1060,7 @@ class _ChatGlassButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -1054,7 +1089,7 @@ Future<void> showImageSourceSelector(BuildContext context) async {
   showModalBottomSheet(
     context: context,
     // 背景を少し暗くしつつ、上の角を丸くする
-    backgroundColor: const Color(0xFF1A1A2E),
+    backgroundColor: RaimColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -1067,7 +1102,7 @@ Future<void> showImageSourceSelector(BuildContext context) async {
               child: Text(
                 '画像の追加方法を選択',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: RaimColors.text,
                   fontWeight: FontWeight.bold,
                   fontSize: 16,
                 ),
@@ -1076,11 +1111,11 @@ Future<void> showImageSourceSelector(BuildContext context) async {
             ListTile(
               leading: const Icon(
                 Icons.photo_camera_rounded,
-                color: Colors.white70,
+                color: RaimColors.textSub,
               ),
               title: const Text(
                 'カメラで撮影',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: RaimColors.text),
               ),
               onTap: () async {
                 Navigator.of(bc).pop(); // シートを閉じる
@@ -1091,11 +1126,11 @@ Future<void> showImageSourceSelector(BuildContext context) async {
             ListTile(
               leading: const Icon(
                 Icons.photo_library_rounded,
-                color: Colors.white70,
+                color: RaimColors.textSub,
               ),
               title: const Text(
                 'ギャラリーから選択',
-                style: TextStyle(color: Colors.white),
+                style: TextStyle(color: RaimColors.text),
               ),
               onTap: () async {
                 Navigator.of(bc).pop(); // シートを閉じる

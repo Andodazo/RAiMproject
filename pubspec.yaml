@@ -135,6 +135,14 @@ flutter:
     - assets/stations/
     # 駅アラームでライムが知らせる声（VOICEVOX で作る。無くても動く）
     - assets/sounds/
+  # 丸ゴシック（Zen Maru Gothic、SIL Open Font License 1.1。ライセンス文は assets/fonts/ZenMaruGothic-OFL.txt）。
+  # 以前は端末の標準の文字だった（2026-12-04）
+  fonts:
+    - family: ZenMaruGothic
+      fonts:
+        - asset: assets/fonts/ZenMaruGothic-Regular.ttf
+        - asset: assets/fonts/ZenMaruGothic-Bold.ttf
+          weight: 700
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
 

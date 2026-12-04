@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/config/raim_config.dart';
 import 'package:raim_prototype/providers/auth_provider.dart';
 import 'package:raim_prototype/widgets/voice_settings_panel.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// 認証済みユーザーのアカウント設定を開きます。
 Future<void> showAccountSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xF2111418),
+    backgroundColor: RaimColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
@@ -59,7 +61,13 @@ class _AccountSettingsPanelState extends State<AccountSettingsPanel> {
     try {
       await operation();
     } catch (error) {
-      message = error.toString().replaceFirst('Exception: ', '');
+      // こちらで用意した文（Exception('…')）だけ画面に出す。
+      // 通信のタイムアウトなどの英語の例外文はログだけに残す
+      RaimLog.e('[AccountSettings] パスワードの処理に失敗', error);
+      final text = error.toString();
+      message = text.startsWith('Exception: ')
+          ? text.replaceFirst('Exception: ', '')
+          : '通信できなかったみたい。時間をおいて、もう一度試してね。';
     } finally {
       if (mounted) setState(() => _busy = false);
     }

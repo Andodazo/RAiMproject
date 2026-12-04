@@ -73,6 +73,8 @@ class AuthProvider extends ChangeNotifier {
         await AppWindowService.activateAfterLogin();
       }
     } catch (e) {
+      // 例外の文は画面に出さず、ログだけに残す（画面はやさしい文を出す）
+      RaimLog.e('[AuthProvider] ログインに失敗', e);
       _errorMessage = e.toString();
       _setStatus(AuthStatus.error);
     }
@@ -95,6 +97,7 @@ class AuthProvider extends ChangeNotifier {
       _setStatus(AuthStatus.authenticating);
       return await _authService.createLoginUri();
     } catch (e) {
+      RaimLog.e('[AuthProvider] ログインURLの作成に失敗', e);
       _errorMessage = e.toString();
       _setStatus(AuthStatus.error);
       rethrow;
@@ -122,6 +125,7 @@ class AuthProvider extends ChangeNotifier {
       await AppWindowService.activateAfterLogin();
     } catch (e) {
       _tokens = null;
+      RaimLog.e('[AuthProvider] ログインの callback 処理に失敗', e);
       _errorMessage = e.toString();
       _setStatus(AuthStatus.error);
     }

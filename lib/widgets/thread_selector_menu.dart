@@ -19,9 +19,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/chat_provider.dart';
 import 'package:raim_prototype/models/conversation_thread.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
-const Color _kAccent = Color(0xFFB4E61D);
-const Color _kSurface = Color(0xFF1C1F26);
+const Color _kAccent = RaimColors.lime;
+const Color _kSurface = RaimColors.panel;
 
 /// スレッド選択メニューをボタンの真下に開く
 ///
@@ -34,9 +35,13 @@ void showThreadMenu(BuildContext buttonContext) {
 
   final overlay = Overlay.of(buttonContext);
   late OverlayEntry entry;
+  var closed = false;
 
   void close() {
-    if (entry.mounted) entry.remove();
+    if (closed) return;
+    closed = true;
+    entry.remove();
+    entry.dispose();
   }
 
   entry = OverlayEntry(
@@ -50,7 +55,7 @@ void showThreadMenu(BuildContext buttonContext) {
   overlay.insert(entry);
 
   // 開いてから読み込む。Consumer が拾って中身が差し替わる
-  provider.loadThreads();
+  if (!provider.isLoadingThreads) provider.loadThreads();
 }
 
 /// ボタンの位置と大きさを、オーバーレイ座標で得る
@@ -136,7 +141,7 @@ class _MenuCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _NewThreadRow(onClose: onClose),
-            const Divider(color: Colors.white12, height: 1),
+            const Divider(color: RaimColors.line, height: 1),
             Flexible(child: _ThreadListSection(onClose: onClose)),
           ],
         ),
@@ -153,11 +158,16 @@ class _NewThreadRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final busy = context.select<ChatProvider, bool>((c) => c.isLoadingThreads);
     return InkWell(
-      onTap: () {
-        context.read<ChatProvider>().startNewThread();
-        onClose();
-      },
+      onTap: busy
+          ? null
+          : () {
+              final chat = context.read<ChatProvider>();
+              if (chat.isLoadingThreads) return;
+              chat.startNewThread();
+              onClose();
+            },
       child: const Padding(
         padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Row(
@@ -167,7 +177,7 @@ class _NewThreadRow extends StatelessWidget {
             Text(
               '新しい会話を始める',
               style: TextStyle(
-                color: Colors.white,
+                color: RaimColors.text,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -210,9 +220,12 @@ class _ThreadListSectionState extends State<_ThreadListSection> {
   Widget build(BuildContext context) {
     return Consumer<ChatProvider>(
       builder: (context, provider, _) {
-        // 読み込み中かつ一覧が空のときだけ。
-        // 高さを固定しないと Flexible が使える高さを全部取ってしまう
-        if (provider.isLoadingThreads && provider.threads.isEmpty) {
+        final threads = provider.threads;
+        final error = provider.threadError;
+        final busy = provider.isLoadingThreads;
+
+        // 一覧がまだないときは読み込み表示にする。
+        if (busy && threads.isEmpty) {
           return const SizedBox(
             height: 56,
             child: Center(
@@ -228,56 +241,75 @@ class _ThreadListSectionState extends State<_ThreadListSection> {
           );
         }
 
-        // 失敗したときは黙って空にせず、理由と再試行を出す
-        if (provider.threadError != null && provider.threads.isEmpty) {
-          return _MessageRow(
-            text: provider.threadError!,
-            actionLabel: '再試行',
-            onAction: () => provider.loadThreads(),
-          );
-        }
-
-        if (provider.threads.isEmpty) {
+        if (threads.isEmpty) {
+          if (error != null) {
+            return _MessageRow(
+              text: error,
+              actionLabel: '再試行',
+              onAction: () => provider.loadThreads(),
+            );
+          }
           return const _MessageRow(text: 'まだ会話がありません');
         }
 
-        return ListView.builder(
+        final list = ListView.builder(
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(vertical: 4),
-          itemCount: provider.threads.length,
+          itemCount: threads.length,
           itemBuilder: (context, index) {
-            final thread = provider.threads[index];
+            final thread = threads[index];
+            final threadId = thread.threadId;
 
-            if (_pendingDeleteId == thread.threadId) {
+            if (_pendingDeleteId == threadId) {
               return _DeleteConfirmRow(
                 title: thread.title,
                 onCancel: () => setState(() => _pendingDeleteId = null),
-                onConfirm: () async {
-                  setState(() => _pendingDeleteId = null);
-                  await provider.deleteThread(thread.threadId);
+                onConfirm: busy
+                    ? null
+                    : () async {
+                        if (provider.isLoadingThreads) return;
+                        setState(() => _pendingDeleteId = null);
+                        await provider.deleteThread(threadId);
 
-                  // 今開いていたスレッドを消した場合は画面が切り替わるので閉じる
-                  if (provider.currentThreadId != thread.threadId &&
-                      provider.threads.isEmpty) {
-                    widget.onClose();
-                  }
-                },
+                        if (mounted &&
+                            provider.threadError == null &&
+                            provider.currentThreadId != threadId &&
+                            provider.threads.isEmpty) {
+                          widget.onClose();
+                        }
+                      },
               );
             }
 
             return _ThreadRow(
               thread: thread,
-              isCurrent: thread.threadId == provider.currentThreadId,
-              onTap: () {
-                if (thread.threadId != provider.currentThreadId) {
-                  provider.switchThread(thread.threadId);
-                }
-                widget.onClose();
-              },
-              onRequestDelete: () =>
-                  setState(() => _pendingDeleteId = thread.threadId),
+              isCurrent: threadId == provider.currentThreadId,
+              onTap: busy
+                  ? null
+                  : () async {
+                      if (provider.isLoadingThreads) return;
+                      if (threadId != provider.currentThreadId) {
+                        await provider.switchThread(threadId);
+                      }
+                      if (mounted && provider.currentThreadId == threadId) {
+                        widget.onClose();
+                      }
+                    },
+              onRequestDelete: busy
+                  ? null
+                  : () => setState(() => _pendingDeleteId = threadId),
             );
           },
+        );
+
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (busy)
+              const LinearProgressIndicator(color: _kAccent, minHeight: 2),
+            Flexible(child: list),
+            if (error != null) _MessageRow(text: error),
+          ],
         );
       },
     );
@@ -297,12 +329,12 @@ class _DeleteConfirmRow extends StatelessWidget {
 
   final String title;
   final VoidCallback onCancel;
-  final VoidCallback onConfirm;
+  final VoidCallback? onConfirm;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white10,
+      color: RaimColors.line,
       padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -311,12 +343,12 @@ class _DeleteConfirmRow extends StatelessWidget {
             '「$title」を削除しますか？',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: const TextStyle(color: RaimColors.text, fontSize: 13),
           ),
           const SizedBox(height: 2),
           const Text(
             'ライムがこの会話から覚えたことも消えます',
-            style: TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: RaimColors.textFaint, fontSize: 11),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -330,7 +362,7 @@ class _DeleteConfirmRow extends StatelessWidget {
                 ),
                 child: const Text(
                   'キャンセル',
-                  style: TextStyle(color: Colors.white54, fontSize: 13),
+                  style: TextStyle(color: RaimColors.textFaint, fontSize: 13),
                 ),
               ),
               TextButton(
@@ -343,7 +375,7 @@ class _DeleteConfirmRow extends StatelessWidget {
                 child: const Text(
                   '削除',
                   style: TextStyle(
-                    color: Color(0xFFE06C6C),
+                    color: RaimColors.warn,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -357,7 +389,7 @@ class _DeleteConfirmRow extends StatelessWidget {
   }
 }
 
-/// 読み込み結果が無いときの1行
+/// 空の一覧や失敗を伝える1行
 class _MessageRow extends StatelessWidget {
   const _MessageRow({required this.text, this.actionLabel, this.onAction});
 
@@ -376,10 +408,14 @@ class _MessageRow extends StatelessWidget {
             Flexible(
               child: Padding(
                 padding: const EdgeInsets.only(left: 14),
-                child: Text(
-                  text,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white38, fontSize: 13),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    text,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: RaimColors.textSub, fontSize: 13),
+                  ),
                 ),
               ),
             ),
@@ -414,10 +450,10 @@ class _ThreadRow extends StatelessWidget {
 
   final ThreadSummary thread;
   final bool isCurrent;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   /// 「⋯」を押したとき。行を削除確認表示へ切り替える
-  final VoidCallback onRequestDelete;
+  final VoidCallback? onRequestDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -431,7 +467,7 @@ class _ThreadRow extends StatelessWidget {
               isCurrent
                   ? Icons.chat_bubble_rounded
                   : Icons.chat_bubble_outline_rounded,
-              color: isCurrent ? _kAccent : Colors.white38,
+              color: isCurrent ? _kAccent : RaimColors.textFaint,
               size: 18,
             ),
             const SizedBox(width: 10),
@@ -444,7 +480,7 @@ class _ThreadRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: RaimColors.text,
                       fontSize: 13,
                       fontWeight:
                           isCurrent ? FontWeight.w700 : FontWeight.w500,
@@ -457,7 +493,7 @@ class _ThreadRow extends StatelessWidget {
                       '${thread.turnCount}往復',
                     ].join(' ・ '),
                     style: const TextStyle(
-                      color: Colors.white30,
+                      color: RaimColors.textFaint,
                       fontSize: 11,
                     ),
                   ),
@@ -471,7 +507,7 @@ class _ThreadRow extends StatelessWidget {
               customBorder: const CircleBorder(),
               child: const Padding(
                 padding: EdgeInsets.all(8),
-                child: Icon(Icons.more_horiz, color: Colors.white38, size: 18),
+                child: Icon(Icons.more_horiz, color: RaimColors.textFaint, size: 18),
               ),
             ),
           ],

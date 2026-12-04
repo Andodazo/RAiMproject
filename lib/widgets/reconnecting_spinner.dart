@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// つなぎ直している間に入力欄の左に出す、小さいぐるぐる（2026-11-13）。
 ///
@@ -23,7 +24,7 @@ class ReconnectingSpinner extends StatelessWidget {
         height: size,
         child: const CircularProgressIndicator(
           strokeWidth: 2,
-          color: Colors.white70,
+          color: RaimColors.textSub,
           semanticsLabel: 'つなぎ直しています',
         ),
       ),

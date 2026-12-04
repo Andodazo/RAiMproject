@@ -1,6 +1,9 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.TextCore.LowLevel;
 using TMPro;
 using UnityEngine.InputSystem;
 
@@ -72,6 +75,44 @@ public class SpeechBubbleController : MonoBehaviour
     [SerializeField] private float fadeOutSeconds = 0.4f;
 
     // ------------------------------------------------------------
+    // 見た目（2026-12-04、スマホアプリの AB2b にそろえる）
+    //
+    // 色・角の丸み・フォントはここで決めて、起動時にスクリプトから当てる。
+    // シーン（SampleScene）の Image / TextMeshPro の設定は触らない。
+    // ------------------------------------------------------------
+
+    /// ライム色の吹き出し。スマホの RaimColors.lime と同じ
+    private static readonly Color BubbleLime = new Color32(0xB4, 0xE6, 0x1D, 0xFF);
+
+    /// ライム色の上の文字（考え中の点も同じ色）。RaimColors.onLime
+    private static readonly Color BubbleOnLime = new Color32(0x10, 0x14, 0x0A, 0xFF);
+
+    /// エラーの吹き出しの地と文字。RaimColors.panel / text
+    private static readonly Color ErrorPanel = new Color32(0x12, 0x18, 0x20, 0xFF);
+    private static readonly Color ErrorText = new Color32(0xF4, 0xF8, 0xEA, 0xFF);
+
+    /// 角の丸み(px)と、ライム側の角だけ小さくする丸み(px)。スマホの吹き出しと同じ 20 / 6
+    private const int CornerRadius = 20;
+    private const int TailCornerRadius = 6;
+
+    /// 丸ゴシック（Zen Maru Gothic、SIL Open Font License 1.1）。
+    /// Assets/Resources/Fonts に置いた TTF を起動時に読み、TextMeshPro の動的フォントにする
+    private const string FontResourcePath = "Fonts/ZenMaruGothic-Medium";
+
+    /// 一度作ったフォントは使い回す（吹き出しが複数あっても1回だけ作る）
+    private static TMP_FontAsset runtimeFont;
+    private static bool runtimeFontTried;
+
+    private Image background;
+
+    /// 右に出す時（左下の角が小さい）と、左に出す時（右下の角が小さい）の形
+    private Sprite shapeRight;
+    private Sprite shapeLeft;
+
+    /// エラーの見た目にしているか
+    private bool errorStyle;
+
+    // ------------------------------------------------------------
     // 内部状態
     // ------------------------------------------------------------
 
@@ -129,6 +170,7 @@ public class SpeechBubbleController : MonoBehaviour
         }
 
         SetupLayout();
+        SetupLook();
 
         // 起動時は隠しておく
         canvasGroup.alpha = 0f;
@@ -181,6 +223,149 @@ public class SpeechBubbleController : MonoBehaviour
         {
             layoutElement = label.gameObject.AddComponent<LayoutElement>();
         }
+    }
+
+    /// <summary>
+    /// 色・形・フォントを当てる。失敗しても吹き出しは今までの見た目で出る。
+    /// </summary>
+    private void SetupLook()
+    {
+        background = GetComponent<Image>();
+        if (background != null)
+        {
+            try
+            {
+                shapeRight = CreateBubbleShape(tailOnLeft: true);
+                shapeLeft = CreateBubbleShape(tailOnLeft: false);
+                background.sprite = showingOnRight ? shapeRight : shapeLeft;
+                background.type = Image.Type.Sliced;
+                background.pixelsPerUnitMultiplier = 1f;
+            }
+            catch (Exception e)
+            {
+                // 作れなければ、シーンの四角い形のまま使う
+                Debug.LogWarning($"[Bubble] 吹き出しの形を作れませんでした: {e.Message}");
+            }
+        }
+
+        if (label != null)
+        {
+            var font = LoadRuntimeFont(label.font);
+            if (font != null) label.font = font;
+        }
+
+        ApplyStyle(error: false);
+    }
+
+    /// <summary>
+    /// ふつうの吹き出し（ライム色に黒い文字）か、エラーの吹き出し（紺に白い文字）にする。
+    /// </summary>
+    private void ApplyStyle(bool error)
+    {
+        errorStyle = error;
+        if (background != null) background.color = error ? ErrorPanel : BubbleLime;
+        if (label != null) label.color = error ? ErrorText : BubbleOnLime;
+    }
+
+    /// <summary>
+    /// Zen Maru Gothic を読んで、TextMeshPro の動的フォントを作る。
+    /// 読めない・作れない時は null を返し、シーンのフォント（M PLUS Rounded 1c）のまま使う。
+    /// 作れた時も、足りない字はシーンのフォントで出るよう fallback に入れておく。
+    /// </summary>
+    private static TMP_FontAsset LoadRuntimeFont(TMP_FontAsset sceneFont)
+    {
+        if (runtimeFontTried) return runtimeFont;
+        runtimeFontTried = true;
+
+        try
+        {
+            var source = Resources.Load<Font>(FontResourcePath);
+            if (source == null)
+            {
+                Debug.LogWarning($"[Bubble] フォント {FontResourcePath} が見つからないので、元のフォントを使います");
+                return null;
+            }
+
+            // 18px の本文には 48px で作れば十分きれい。字は使った分だけ足していく（Dynamic）。
+            // 日本語は字の数が多いので、atlas がいっぱいになったら次の atlas を足す
+            var asset = TMP_FontAsset.CreateFontAsset(
+                source, 48, 5, GlyphRenderMode.SDFAA, 1024, 1024,
+                AtlasPopulationMode.Dynamic, true);
+            if (asset == null)
+            {
+                Debug.LogWarning("[Bubble] フォントを作れなかったので、元のフォントを使います");
+                return null;
+            }
+
+            asset.name = "ZenMaruGothic-Medium (runtime)";
+            if (sceneFont != null)
+            {
+                asset.fallbackFontAssetTable = new List<TMP_FontAsset> { sceneFont };
+            }
+            runtimeFont = asset;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning($"[Bubble] フォントを読めなかったので、元のフォントを使います: {e.Message}");
+            runtimeFont = null;
+        }
+        return runtimeFont;
+    }
+
+    /// <summary>
+    /// 角の丸い吹き出しの形を作る。ライムに近い下の角だけ丸みを小さくして、
+    /// しっぽの代わりにする（スマホの吹き出しと同じ形）。
+    /// 9スライスにするので、箱の大きさが変わっても角の丸みは変わらない。
+    /// </summary>
+    private static Sprite CreateBubbleShape(bool tailOnLeft)
+    {
+        int r = CornerRadius;
+        int size = r * 2 + 2;
+        var tex = new Texture2D(size, size, TextureFormat.RGBA32, false)
+        {
+            wrapMode = TextureWrapMode.Clamp,
+            filterMode = FilterMode.Bilinear,
+            name = tailOnLeft ? "BubbleShapeRight" : "BubbleShapeLeft",
+        };
+
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++)
+        {
+            for (int x = 0; x < size; x++)
+            {
+                // この画素がどの角にいるか（y = 0 が下）
+                bool left = x < size / 2;
+                bool bottom = y < size / 2;
+                int radius = r;
+                if (bottom && left == tailOnLeft) radius = TailCornerRadius;
+
+                // 角の円の中心からの距離で、縁をなめらかにする
+                float cx = left ? radius : size - radius;
+                float cy = bottom ? radius : size - radius;
+                float px = x + 0.5f;
+                float py = y + 0.5f;
+                bool inCorner = (left ? px < cx : px > cx) && (bottom ? py < cy : py > cy);
+                float alpha = 1f;
+                if (inCorner)
+                {
+                    float d = Mathf.Sqrt((px - cx) * (px - cx) + (py - cy) * (py - cy));
+                    alpha = Mathf.Clamp01(radius - d + 0.5f);
+                }
+                pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(alpha * 255f));
+            }
+        }
+        tex.SetPixels32(pixels);
+        tex.Apply(false, true);
+
+        // 色は Image.color で付けるので、形は白で作る
+        return Sprite.Create(
+            tex,
+            new Rect(0, 0, size, size),
+            new Vector2(0.5f, 0.5f),
+            100f,
+            0,
+            SpriteMeshType.FullRect,
+            new Vector4(r, r, r, r));
     }
 
     private void LateUpdate()
@@ -243,6 +428,7 @@ public class SpeechBubbleController : MonoBehaviour
         {
             currentText = text;
             startNewBubble = false;
+            if (errorStyle) ApplyStyle(error: false);
         }
         else
         {
@@ -284,6 +470,7 @@ public class SpeechBubbleController : MonoBehaviour
         {
             // text_chunk を取りこぼしていた場合の保険。
             // bubble_break で分割済みのときは上書きしない。
+            if (errorStyle) ApplyStyle(error: false);
             currentText = fullText;
             ApplyText();
             Show();
@@ -306,6 +493,8 @@ public class SpeechBubbleController : MonoBehaviour
         currentText = message;
         startNewBubble = true;
 
+        // エラーは紺の地に白い文字にして、ライムの返事と見分けられるようにする
+        ApplyStyle(error: true);
         ApplyText();
         Show();
         StartHideTimer(currentText.Length);
@@ -338,6 +527,7 @@ public class SpeechBubbleController : MonoBehaviour
         StopThinking();
 
         thinking = true;
+        if (errorStyle) ApplyStyle(error: false);
         // 最初の text_chunk で点を置き換えて、新しい吹き出しとして始める
         startNewBubble = true;
         thinkingRoutine = StartCoroutine(AnimateThinking());
@@ -528,6 +718,12 @@ public class SpeechBubbleController : MonoBehaviour
 
     private void FlipTail()
     {
+        // 小さい角（しっぽの代わり）を、ライムのいる側へ
+        if (background != null && shapeRight != null && shapeLeft != null)
+        {
+            background.sprite = showingOnRight ? shapeRight : shapeLeft;
+        }
+
         if (tail == null) return;
 
         Vector3 scale = tail.localScale;
