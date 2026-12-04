@@ -511,8 +511,8 @@ class ChatScreen extends StatelessWidget {
             style: TextStyle(color: RaimColors.text),
           ),
           content: const Text(
-            '保存済みの認証情報を削除して、RAiMアプリを終了します。'
-            '次回起動時はCognito認証から開始します。',
+            'ログインの情報を消して、アプリを閉じます。'
+            '次に開いた時は、ログインからになります。',
             style: TextStyle(color: RaimColors.textSub),
           ),
           actions: [

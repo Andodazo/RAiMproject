@@ -727,11 +727,12 @@ class AuthService {
   Uri _passwordChangeEndpoint() {
     final uri = Uri.tryParse(RaimConfig.passwordChangeApiUrl);
     if (uri == null || uri.scheme != 'https' || uri.host.isEmpty) {
-      throw Exception(
-        'パスワード変更APIが未設定です。'
-        'ビルド時に --dart-define=RAIM_PASSWORD_CHANGE_API_URL='
-        'https://<API Gateway>/account/password を指定してください。',
+      // 設定の詳しい話は画面に出さず、開発者向けにログへ残す
+      RaimLog.e(
+        '[AuthService] パスワード変更APIが未設定です。ビルド時に '
+        '--dart-define=RAIM_PASSWORD_CHANGE_API_URL を指定してください',
       );
+      throw Exception('今はパスワードを変更できません。');
     }
     return uri;
   }
@@ -742,7 +743,7 @@ class AuthService {
       return '現在のパスワードが正しくありません。';
     }
     if (serverMessage == 'Password change permission is required.') {
-      return 'パスワード変更の権限がありません。ログアウトして再ログインしてください。';
+      return 'パスワードを変更できませんでした。ログインし直してから、もう一度試してね。';
     }
     if (serverMessage == 'A valid current password is required.') {
       return '現在のパスワードを入力してください。';
@@ -751,28 +752,28 @@ class AuthService {
       return '新しいパスワードを入力してください。';
     }
     if (serverMessage == 'Password does not meet the user pool policy.') {
-      return '新しいパスワードがポリシーを満たしていません。';
+      return '新しいパスワードが短いか、使えない文字が入っています。';
     }
     if (serverMessage == 'Recent authentication is required.') {
-      return '再認証が必要です。Cognitoのログイン画面で認証を完了してから、もう一度お試しください。';
+      return 'もう一度ログインしてから、試してね。';
     }
     if (serverMessage == 'Unauthorized.') {
-      return '認証に失敗しました。User Pool・App Clientの設定を確認して、再ログインしてください。';
+      return 'ログインし直してから、もう一度試してね。';
     }
     if (statusCode == 401) {
-      return '認証に失敗しました。再ログインしてやり直してください。';
+      return 'ログインし直してから、もう一度試してね。';
     }
     if (statusCode == 403) {
-      return 'パスワードを変更できません。ログイン状態とアカウント統合状態を確認してください。';
+      return 'パスワードを変更できませんでした。ログインし直してから、もう一度試してね。';
     }
     if (statusCode == 409) {
       return 'パスワードはすでに設定済みです。「パスワードを変更」を利用してください。';
     }
     if (statusCode == 429) {
-      return '試行回数が多すぎます。時間をおいてからやり直してください。';
+      return '何度も試したので、少し時間をおいてからやり直してね。';
     }
     if (statusCode == 400) {
-      return 'パスワードがポリシーを満たしていないか、現在のパスワードが正しくありません。';
+      return '新しいパスワードが短いか使えない文字が入っているか、今のパスワードが違うみたい。';
     }
     return 'パスワード処理に失敗しました。時間をおいてからやり直してください。';
   }

@@ -54,17 +54,28 @@ class _LoginScreenState extends State<LoginScreen> {
       body: SafeArea(
         child: Consumer<AuthProvider>(
           builder: (context, auth, _) {
-            final errorMessage = auth.errorMessage;
+            // 認証処理が動いている間は、エラーが残っていても待機扱いにする。
+            // 以前は errorMessage が付いた瞬間にボタンが出たため、
+            // 古い試行のタイムアウトで表示されたエラーを見て押してしまい、
+            // 進行中のログインと競合していた。
+            final isAuthenticating = auth.status == AuthStatus.authenticating ||
+                auth.status == AuthStatus.checking;
+            final failed = !isAuthenticating && auth.errorMessage != null;
 
             return Column(
               children: [
-                _buildHeader(errorMessage),
+                _buildHeader(showRetry: !failed),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
-                      child: _buildBody(auth, errorMessage),
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.fromLTRB(28, 0, 28, 48),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: failed ? _buildFailed() : _buildWaiting(),
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -76,104 +87,128 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildHeader(String? errorMessage) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 18, 24, 14),
+  Widget _buildHeader({required bool showRetry}) {
+    // ボタンの有無で高さが変わってロゴが動かないよう、高さを決めておく
+    return Container(
+      height: 68,
+      padding: const EdgeInsets.fromLTRB(20, 0, 12, 0),
       child: Row(
         children: [
-          const Text(
-            'RAiM',
-            style: TextStyle(
-              color: RaimColors.text,
-              fontSize: 28,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 3,
+          Image.asset(
+            'assets/images/RAiM_logo_white.png',
+            width: 100,
+            height: 40,
+            fit: BoxFit.contain,
+          ),
+          const Spacer(),
+          if (showRetry)
+            TextButton.icon(
+              onPressed: _retryLogin,
+              icon: const Icon(Icons.refresh, size: 20),
+              label: const Text('やり直す'),
             ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Text(
-              errorMessage == null
-                  ? 'Cognito で認証してください。'
-                  : '認証画面を開けませんでした。',
-              style: const TextStyle(color: RaimColors.textSub),
-            ),
-          ),
-          TextButton.icon(
-            onPressed: _retryLogin,
-            icon: const Icon(Icons.refresh),
-            label: const Text('再読み込み'),
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildBody(AuthProvider auth, String? errorMessage) {
-    // 認証処理が動いている間は、エラー表示が残っていても待機扱いにする。
-    // 以前は errorMessage が付いた瞬間にボタンが出たため、
-    // 古い試行のタイムアウトで表示されたエラーを見て押してしまい、
-    // 進行中のログインと競合していた。
-    final isAuthenticating = auth.status == AuthStatus.authenticating ||
-        auth.status == AuthStatus.checking;
-    final isWaiting = isAuthenticating ||
-        (errorMessage == null &&
-            auth.status == AuthStatus.unauthenticated);
-
-    return Container(
-      color: Colors.black.withValues(alpha: 0.35),
-      alignment: Alignment.center,
-      padding: const EdgeInsets.all(24),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              errorMessage == null
-                  ? Icons.open_in_browser
-                  : Icons.error_outline,
-              color: errorMessage == null
-                  ? RaimColors.lime
-                  : RaimColors.warn,
-              size: 44,
-            ),
-            const SizedBox(height: 18),
-            Text(
-              errorMessage == null
-                  ? '外部ブラウザで Google 認証を開いています'
-                  : '認証を完了できませんでした',
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: RaimColors.text,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              errorMessage ??
-                  '認証が完了すると、Windows では localhost callback、Android/iOS では '
-                      'raim://callback の deep link でアプリに戻ります。',
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: RaimColors.textSub, height: 1.5),
-            ),
-            const SizedBox(height: 24),
-            if (isWaiting) ...[
-              const CircularProgressIndicator(),
-              const SizedBox(height: 14),
-              const Text(
-                'ブラウザでログインを完了してください...',
-                style: TextStyle(color: RaimColors.textSub),
-              ),
-            ] else
-              ElevatedButton.icon(
-                onPressed: _retryLogin,
-                icon: const Icon(Icons.refresh),
-                label: const Text('認証をやり直す'),
-              ),
-          ],
+  /// ブラウザでのログインを待っている間
+  Widget _buildWaiting() {
+    return const Column(
+      key: ValueKey('waiting'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _LoginFace(asset: 'assets/images/raim_call_face.png'),
+        SizedBox(height: 28),
+        Text(
+          'ブラウザでログインしてね',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: RaimColors.text,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
         ),
+        SizedBox(height: 10),
+        Text(
+          // 狭い画面で「よ」だけ次の行に落ちないよう、区切りで改行する
+          'ログインが終わると、\n自動でここに戻ってくるよ',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: RaimColors.textSub, height: 1.5),
+        ),
+        SizedBox(height: 32),
+        SizedBox(
+          width: 26,
+          height: 26,
+          child: CircularProgressIndicator(strokeWidth: 2.5),
+        ),
+        SizedBox(height: 12),
+        Text(
+          'ログインを待っています…',
+          style: TextStyle(color: RaimColors.textFaint, fontSize: 13),
+        ),
+      ],
+    );
+  }
+
+  /// ログインできなかった時。例外の文はログだけに出し、画面には出さない
+  Widget _buildFailed() {
+    return Column(
+      key: const ValueKey('failed'),
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const _LoginFace(asset: 'assets/images/raim_sleep_face.png'),
+        const SizedBox(height: 28),
+        const Text(
+          'ログインできなかったみたい',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: RaimColors.text,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        const SizedBox(height: 10),
+        const Text(
+          '通信の状態を確かめて、もう一度試してね',
+          textAlign: TextAlign.center,
+          style: TextStyle(color: RaimColors.textSub, height: 1.5),
+        ),
+        const SizedBox(height: 32),
+        FilledButton.icon(
+          onPressed: _retryLogin,
+          style: FilledButton.styleFrom(
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+          ),
+          icon: const Icon(Icons.refresh),
+          label: const Text('もう一度ログインする'),
+        ),
+      ],
+    );
+  }
+}
+
+/// ライムの顔を丸く切り抜いて、ライム色の細い枠で囲む
+class _LoginFace extends StatelessWidget {
+  const _LoginFace({required this.asset});
+
+  final String asset;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 132,
+      height: 132,
+      padding: const EdgeInsets.all(3),
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        color: RaimColors.panel,
+        border: Border.fromBorderSide(
+          BorderSide(color: RaimColors.glassEdge, width: 1.5),
+        ),
+      ),
+      child: ClipOval(
+        child: Image.asset(asset, fit: BoxFit.cover),
       ),
     );
   }

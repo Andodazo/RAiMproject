@@ -105,20 +105,49 @@ class _AuthenticatedChatScreenState extends State<_AuthenticatedChatScreen> {
   }
 }
 
+/// 保存済みのログイン情報を確かめている間の画面。
+/// Android の起動画面（紺の地にロゴ）から、そのままつながる見た目にする
 class _SplashLoadingView extends StatelessWidget {
   const _SplashLoadingView();
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: RaimColors.base,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('認証状態を確認しています...', style: TextStyle(color: RaimColors.text)),
+            Image.asset(
+              'assets/images/RAiM_logo_white.png',
+              width: 150,
+              height: 50,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(height: 32),
+            Container(
+              width: 120,
+              height: 120,
+              padding: const EdgeInsets.all(3),
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: RaimColors.panel,
+                border: Border.fromBorderSide(
+                  BorderSide(color: RaimColors.glassEdge, width: 1.5),
+                ),
+              ),
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/raim_call_face.png',
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              '準備してるよ…',
+              style: TextStyle(color: RaimColors.textSub),
+            ),
           ],
         ),
       ),

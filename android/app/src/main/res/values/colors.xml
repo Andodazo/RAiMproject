@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- アプリの一番濃い地（lib/theme/raim_colors.dart の RaimColors.base と同じ） -->
+    <color name="raim_base">#0B1016</color>
+</resources>

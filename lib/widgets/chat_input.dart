@@ -167,6 +167,11 @@ class _ChatInputState extends State<ChatInput> {
     //テキストも画像も両方空っぽなら何もせず終了
     if (text.isEmpty && !hasImage) return;
 
+    // スマホでは送れた時に軽く震わせて、押せたことを手に伝える
+    if (Platform.isAndroid || Platform.isIOS) {
+      unawaited(HapticFeedback.lightImpact());
+    }
+
     // 本文・画像パス・画像データは出さない。件数だけ記録する。
     RaimLog.d(
       '[ChatInput] 送信 ${RaimLog.size(text)}, '
