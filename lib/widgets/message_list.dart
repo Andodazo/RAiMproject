@@ -1,6 +1,7 @@
 //ユーザー入力後を含む、会話履歴を画面に表示・更新する処理
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/chat_provider.dart';
 import 'package:raim_prototype/providers/voice_settings_provider.dart';
@@ -30,6 +31,13 @@ class _MessageListState extends State<MessageList> {
   bool _followScheduled = false;
   bool _forceFollow = false;
 
+  /// 指で動かしている（はじいて流れている間も含む）か。
+  ///
+  /// 以前はこの間も、全体の長さの見積もりが変わるたび（ListView.builder は
+  /// 上へ進むと見積もりが変わる）に末尾へ引き戻していて、実機で会話を
+  /// スクロールできなかった（2026-12-04）。動かしている間は追いかけない。
+  bool _userScrolling = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +53,8 @@ class _MessageListState extends State<MessageList> {
   }
 
   void _handleScroll() {
+    // 指で動かしている間は、末尾近くでも「最新を追う」に戻さない
+    if (_userScrolling) return;
     _followLatest = _isNearBottom;
     if (_followLatest && _hasNewReply) {
       setState(() => _hasNewReply = false);
@@ -59,7 +69,8 @@ class _MessageListState extends State<MessageList> {
     _followScheduled = true;
     final binding = WidgetsBinding.instance;
     binding.addPostFrameCallback((_) {
-      final shouldFollow = _forceFollow || _followLatest;
+      final shouldFollow =
+          _forceFollow || (_followLatest && !_userScrolling);
       _forceFollow = false;
       _followScheduled = false;
       if (!mounted || !shouldFollow || !_scrollController.hasClients) return;
@@ -361,14 +372,30 @@ class _MessageListState extends State<MessageList> {
         return Stack(
           fit: StackFit.expand,
           children: [
-            NotificationListener<ScrollMetricsNotification>(
+            NotificationListener<UserScrollNotification>(
               onNotification: (notification) {
-                if (notification.depth == 0 && _followLatest) {
-                  _scheduleFollow();
+                if (notification.depth != 0) return false;
+                if (notification.direction == ScrollDirection.idle) {
+                  // 指を離して止まった。末尾近くならまた最新を追う
+                  _userScrolling = false;
+                  _handleScroll();
+                } else {
+                  _userScrolling = true;
+                  _followLatest = false;
                 }
                 return false;
               },
-              child: list,
+              child: NotificationListener<ScrollMetricsNotification>(
+                onNotification: (notification) {
+                  if (notification.depth == 0 &&
+                      _followLatest &&
+                      !_userScrolling) {
+                    _scheduleFollow();
+                  }
+                  return false;
+                },
+                child: list,
+              ),
             ),
             if (_hasNewReply)
               Positioned(

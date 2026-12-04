@@ -132,4 +132,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(_position(tester).pixels, closeTo(readingOffset, 0.5));
   });
+
+  testWidgets('長さの違う発言でも、指で少しずつ上へスクロールできる（末尾へ引き戻さない）', (tester) async {
+    // 2026-12-04 実機で会話をスクロールできなかった。ListView.builder は上へ進むたびに
+    // 全体の長さの見積もりが変わり、そのたびに末尾へ戻していた
+    server.onThreadHistory = (id, _) async => history(id, [
+          for (var i = 0; i < 60; i++)
+            i.isEven ? '短い $i' : '長い発言 $i ${'とても長い文章です。' * (1 + i % 7)}',
+        ]);
+    await chat.switchThread('test-thread');
+    await tester.pumpWidget(_host(chat));
+    await tester.pumpAndSettle();
+    expect(_position(tester).extentAfter, closeTo(0, 0.5));
+
+    final gesture =
+        await tester.startGesture(tester.getCenter(find.byType(ListView)));
+    for (var i = 0; i < 30; i++) {
+      await gesture.moveBy(const Offset(0, 20));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(_position(tester).extentAfter, greaterThan(300));
+  });
 }
