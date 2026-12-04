@@ -73,6 +73,27 @@ void main() {
     expect(RaimDarkScreen.covering, isFalse);
   });
 
+  testWidgets('発信中はUIを全部隠し、おやすみ中は入力欄を残す目印になる', (tester) async {
+    // 2026-12-04 発信中はロゴ・上のバー・入力欄も隠す。おやすみ中は入力欄で起こすので残す
+    await tester.pumpWidget(host(RaimSleepScreen.sleeping));
+    await tester.pump();
+    expect(RaimDarkScreen.covering, isTrue);
+    expect(RaimDarkScreen.dialing, isFalse);
+
+    await tester.pumpWidget(host(RaimSleepScreen.waking));
+    await tester.pump();
+    expect(RaimDarkScreen.dialing, isTrue);
+
+    // つながった：「つながりました」の間はまだ隠し、消え始めたら戻す
+    await tester.pumpWidget(host(RaimSleepScreen.none));
+    await tester.pump();
+    expect(RaimDarkScreen.dialing, isTrue);
+    await tester.pump(const Duration(milliseconds: 800));
+    expect(RaimDarkScreen.dialing, isFalse);
+    expect(RaimDarkScreen.covering, isFalse);
+    await tester.pump(const Duration(milliseconds: 500));
+  });
+
   testWidgets('Windows の細い列では「RAiM」を出さない', (tester) async {
     await tester.pumpWidget(const MaterialApp(
       home: Scaffold(

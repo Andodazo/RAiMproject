@@ -190,8 +190,12 @@ class ChatScreen extends StatelessWidget {
       top: safeTop + 60, //上部三つのボタンの位置を変える
       left: 24,
       right: 24,
-      // スマホでは、このバーのすぐ下にライムの頭が来るよう Unity へ伝える
-      child: _isMobile ? _HeadLayoutReporter(child: bar) : bar,
+      // スマホでは、このバーのすぐ下にライムの頭が来るよう Unity へ伝える。
+      // 発信中は隠す（場所は残すので、ライムの頭の位置は変わらない）
+      child: _HideWhileDarkScreen(
+        when: () => RaimDarkScreen.dialing,
+        child: _isMobile ? _HeadLayoutReporter(child: bar) : bar,
+      ),
     );
   }
 
@@ -239,12 +243,14 @@ class ChatScreen extends StatelessWidget {
         // Layer 3: UI オーバーレイ
         // ====================================================
 
-        // 上部タイトル
+        // 上部タイトル（発信中は隠す）
         Positioned(
           top: safeTop,
           left: 0,
           right: 0,
-          child: Container(
+          child: _HideWhileDarkScreen(
+            when: () => RaimDarkScreen.dialing,
+            child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
             child: Image.asset(
               'assets/images/RAiM_logo_white.png',
@@ -252,6 +258,7 @@ class ChatScreen extends StatelessWidget {
               height: 40, // ★高さを指定
               fit: BoxFit.contain, // ★アスペクト比（縦横比）の保ち方を指定
             ),
+          ),
           ),
         ),
 
@@ -287,8 +294,9 @@ class ChatScreen extends StatelessWidget {
                               ).createShader(bounds);
                             },
                             blendMode: BlendMode.dstIn,
-                            child: const _HideWhileDarkScreen(
-                              child: MessageList(),
+                            child: _HideWhileDarkScreen(
+                              when: () => RaimDarkScreen.covering,
+                              child: const MessageList(),
                             ),
                           ),
                           if (_isMobile) _buildOfflineSendError(),
@@ -312,11 +320,16 @@ class ChatScreen extends StatelessWidget {
                   ),
                 ),
                 padding: EdgeInsets.only(bottom: safeBottom, top: 20),
-                child: TapRegion(
-                  onTapOutside: (_) {
-                    FocusManager.instance.primaryFocus?.unfocus();
-                  },
-                  child: const ChatInput(),
+                // 発信中は入力欄も隠す。おやすみ中は入力欄で起こすので残す
+                child: _HideWhileDarkScreen(
+                  when: () => RaimDarkScreen.dialing,
+                  unfocus: true,
+                  child: TapRegion(
+                    onTapOutside: (_) {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                    },
+                    child: const ChatInput(),
+                  ),
                 ),
               ),
             ],
@@ -692,12 +705,23 @@ class _ChatVisibilityReporterState extends State<_ChatVisibilityReporter> {
   }
 }
 
-/// 「発信中」「おやすみ中」の暗い画面が出ている間、吹き出しを隠す（スマホのみ。2026-12-02）。
+/// 「発信中」「おやすみ中」の暗い画面が出ている間、中身を隠す（スマホのみ）。
 ///
-/// 以前は吹き出しが暗い画面より手前にあり、アプリに戻ったときの「発信中」に
-/// 吹き出しが残って見えていた。暗い画面が消え始めたら一緒にふわっと戻す。
+/// 2026-12-02: 吹き出しが暗い画面より手前にあり、戻ったときの「発信中」に残って見えていた。
+/// 2026-12-04: 発信中はロゴ・上のバー・入力欄も隠す（[when] で何を見て隠すか決める）。
+/// 暗い画面が消え始めたら一緒にふわっと戻す。場所は残すので、並びは動かない。
 class _HideWhileDarkScreen extends StatelessWidget {
-  const _HideWhileDarkScreen({required this.child});
+  const _HideWhileDarkScreen({
+    required this.when,
+    required this.child,
+    this.unfocus = false,
+  });
+
+  /// true の間は隠す
+  final bool Function() when;
+
+  /// 隠すときに入力欄のフォーカスを外す（キーボードを閉じる）
+  final bool unfocus;
 
   final Widget child;
 
@@ -706,7 +730,12 @@ class _HideWhileDarkScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: RaimDarkScreen.changes,
       builder: (_, child) {
-        final covering = RaimDarkScreen.covering;
+        final covering = when();
+        if (covering && unfocus) {
+          WidgetsBinding.instance.addPostFrameCallback(
+            (_) => FocusManager.instance.primaryFocus?.unfocus(),
+          );
+        }
         return IgnorePointer(
           ignoring: covering,
           child: AnimatedOpacity(

@@ -20,11 +20,21 @@ class RaimDarkScreen {
   /// 戻ったときの「発信中」・おやすみ中（[RaimSleepOverlay]）が出ている
   static final ValueNotifier<bool> sleep = ValueNotifier<bool>(false);
 
-  /// どちらかが変わったら知らせる
-  static final Listenable changes = Listenable.merge([calling, sleep]);
+  /// [RaimSleepOverlay] が「発信中」（戻ったとき・寝ているライムを起こしている途中）を
+  /// 出している。おやすみ中（寝顔）のときは false
+  static final ValueNotifier<bool> sleepDialing = ValueNotifier<bool>(false);
+
+  /// どれかが変わったら知らせる
+  static final Listenable changes =
+      Listenable.merge([calling, sleep, sleepDialing]);
 
   /// 暗い画面が出ていて、吹き出しを隠すとき true
   static bool get covering => calling.value || sleep.value;
+
+  /// 「発信中」の画面で、ロゴ・上のバー・入力欄も隠すとき true（2026-12-04）。
+  ///
+  /// おやすみ中は入力欄に打ってライムを起こすので、入力欄と上のバーは残す
+  static bool get dialing => calling.value || sleepDialing.value;
 
   /// build や dispose の途中で書き換えると、聞いている側の setState が
   /// 「組み立て中」とぶつかるので、その画面を描き終えてから書き換える。
@@ -49,8 +59,8 @@ class RaimDarkScreen {
 ///
 /// 以前は Unity の起動画面（Made with Unity）がそのまま見えていた。
 /// Unity の起動画面は切ってあり、代わりにこの画面を Unity の上に重ねる。
-/// 上のバーと入力欄はこの画面より手前にあるので、待っている間も文字は打てる。
-/// 会話の吹き出しはこの画面が出ている間は隠す（[RaimDarkScreen]）。
+/// この画面が出ている間は、ロゴ・上のバー・吹き出し・入力欄をすべて隠す
+/// （[RaimDarkScreen.dialing]。2026-12-04。以前は上のバーと入力欄が手前に残っていた）。
 ///
 /// Unity から準備完了が届いたら「つながりました」を少し見せてから消す。
 /// 何かの理由で届かなくても、[timeout] たったら消す。
@@ -206,6 +216,7 @@ class _RaimSleepOverlayState extends State<RaimSleepOverlay> {
   void _hide() {
     setState(() => _visible = false);
     RaimDarkScreen.set(RaimDarkScreen.sleep, false);
+    RaimDarkScreen.set(RaimDarkScreen.sleepDialing, false);
   }
 
   void _show(RaimSleepScreen screen) {
@@ -215,6 +226,8 @@ class _RaimSleepOverlayState extends State<RaimSleepOverlay> {
     _connected = false;
     _visible = true;
     RaimDarkScreen.set(RaimDarkScreen.sleep, true);
+    RaimDarkScreen.set(
+        RaimDarkScreen.sleepDialing, screen == RaimSleepScreen.waking);
     if (mounted) setState(() {});
   }
 
@@ -222,6 +235,7 @@ class _RaimSleepOverlayState extends State<RaimSleepOverlay> {
   void dispose() {
     _holdTimer?.cancel();
     RaimDarkScreen.set(RaimDarkScreen.sleep, false);
+    RaimDarkScreen.set(RaimDarkScreen.sleepDialing, false);
     super.dispose();
   }
 
