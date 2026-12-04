@@ -15,13 +15,14 @@ import 'package:flutter/material.dart';
 import 'package:raim_prototype/models/raim_memory.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/widgets/voice_settings_panel.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// スマホではボトムシートで開く。
 Future<void> showMemorySheet(BuildContext context, MemoryService service) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    backgroundColor: const Color(0xF2111418),
+    backgroundColor: RaimColors.panel,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),

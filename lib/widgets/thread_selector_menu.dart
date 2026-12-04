@@ -19,9 +19,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/chat_provider.dart';
 import 'package:raim_prototype/models/conversation_thread.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
-const Color _kAccent = Color(0xFFB4E61D);
-const Color _kSurface = Color(0xFF1C1F26);
+const Color _kAccent = RaimColors.lime;
+const Color _kSurface = RaimColors.panel;
 
 /// スレッド選択メニューをボタンの真下に開く
 ///
@@ -140,7 +141,7 @@ class _MenuCard extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _NewThreadRow(onClose: onClose),
-            const Divider(color: Colors.white12, height: 1),
+            const Divider(color: RaimColors.line, height: 1),
             Flexible(child: _ThreadListSection(onClose: onClose)),
           ],
         ),
@@ -176,7 +177,7 @@ class _NewThreadRow extends StatelessWidget {
             Text(
               '新しい会話を始める',
               style: TextStyle(
-                color: Colors.white,
+                color: RaimColors.text,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
               ),
@@ -333,7 +334,7 @@ class _DeleteConfirmRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.white10,
+      color: RaimColors.line,
       padding: const EdgeInsets.fromLTRB(14, 8, 8, 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -342,12 +343,12 @@ class _DeleteConfirmRow extends StatelessWidget {
             '「$title」を削除しますか？',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Colors.white, fontSize: 13),
+            style: const TextStyle(color: RaimColors.text, fontSize: 13),
           ),
           const SizedBox(height: 2),
           const Text(
             'ライムがこの会話から覚えたことも消えます',
-            style: TextStyle(color: Colors.white38, fontSize: 11),
+            style: TextStyle(color: RaimColors.textFaint, fontSize: 11),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
@@ -361,7 +362,7 @@ class _DeleteConfirmRow extends StatelessWidget {
                 ),
                 child: const Text(
                   'キャンセル',
-                  style: TextStyle(color: Colors.white54, fontSize: 13),
+                  style: TextStyle(color: RaimColors.textFaint, fontSize: 13),
                 ),
               ),
               TextButton(
@@ -374,7 +375,7 @@ class _DeleteConfirmRow extends StatelessWidget {
                 child: const Text(
                   '削除',
                   style: TextStyle(
-                    color: Color(0xFFE06C6C),
+                    color: RaimColors.warn,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
                   ),
@@ -413,7 +414,7 @@ class _MessageRow extends StatelessWidget {
                     text,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 13),
+                    style: const TextStyle(color: RaimColors.textSub, fontSize: 13),
                   ),
                 ),
               ),
@@ -466,7 +467,7 @@ class _ThreadRow extends StatelessWidget {
               isCurrent
                   ? Icons.chat_bubble_rounded
                   : Icons.chat_bubble_outline_rounded,
-              color: isCurrent ? _kAccent : Colors.white38,
+              color: isCurrent ? _kAccent : RaimColors.textFaint,
               size: 18,
             ),
             const SizedBox(width: 10),
@@ -479,7 +480,7 @@ class _ThreadRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: Colors.white,
+                      color: RaimColors.text,
                       fontSize: 13,
                       fontWeight:
                           isCurrent ? FontWeight.w700 : FontWeight.w500,
@@ -492,7 +493,7 @@ class _ThreadRow extends StatelessWidget {
                       '${thread.turnCount}往復',
                     ].join(' ・ '),
                     style: const TextStyle(
-                      color: Colors.white30,
+                      color: RaimColors.textFaint,
                       fontSize: 11,
                     ),
                   ),
@@ -506,7 +507,7 @@ class _ThreadRow extends StatelessWidget {
               customBorder: const CircleBorder(),
               child: const Padding(
                 padding: EdgeInsets.all(8),
-                child: Icon(Icons.more_horiz, color: Colors.white38, size: 18),
+                child: Icon(Icons.more_horiz, color: RaimColors.textFaint, size: 18),
               ),
             ),
           ],

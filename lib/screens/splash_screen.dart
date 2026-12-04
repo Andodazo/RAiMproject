@@ -8,6 +8,7 @@ import 'package:raim_prototype/services/mascot_window_service.dart';
 import 'package:raim_prototype/services/raim_server_service.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 import 'package:raim_prototype/services/unity_communicator.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// アプリ起動直後に表示する認証振り分け画面です。
 ///
@@ -110,14 +111,14 @@ class _SplashLoadingView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: Color(0xFF1a1a2e),
+      backgroundColor: RaimColors.base,
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text('認証状態を確認しています...', style: TextStyle(color: Colors.white)),
+            Text('認証状態を確認しています...', style: TextStyle(color: RaimColors.text)),
           ],
         ),
       ),

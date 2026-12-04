@@ -9,6 +9,7 @@ import 'package:raim_prototype/widgets/message_bubble.dart';
 import 'package:raim_prototype/widgets/planner_card_view.dart';
 import 'package:raim_prototype/models/message.dart';
 import 'package:raim_prototype/services/raim_log.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 class MessageList extends StatefulWidget {
   const MessageList({super.key});
@@ -220,7 +221,7 @@ class _MessageListState extends State<MessageList> {
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
-                            color: Color(0xFFB4E61D),
+                            color: RaimColors.lime,
                             strokeWidth: 2,
                           ),
                         )
@@ -229,7 +230,7 @@ class _MessageListState extends State<MessageList> {
                           child: const Text(
                             'もっと見る',
                             style: TextStyle(
-                              color: Color(0xFFB4E61D),
+                              color: RaimColors.lime,
                               fontSize: 13,
                             ),
                           ),
@@ -302,7 +303,7 @@ class _MessageListState extends State<MessageList> {
               key: focused ? _focusKey : null,
               decoration: focused
                   ? BoxDecoration(
-                      border: Border.all(color: const Color(0xFFB4E61D).withValues(alpha: 0.6)),
+                      border: Border.all(color: RaimColors.lime.withValues(alpha: 0.6)),
                       borderRadius: BorderRadius.circular(14),
                     )
                   : null,
@@ -324,7 +325,7 @@ class _MessageListState extends State<MessageList> {
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(12), // プレビューと共通の丸み
                             border: Border.all(
-                              color: Colors.white30, // プレビューと共通のガラス風の白い細枠
+                              color: RaimColors.textFaint, // プレビューと共通のガラス風の白い細枠
                               width: 1.5,
                             ),
                             //FileImageでの描画に統一
@@ -408,9 +409,14 @@ class _MessageListState extends State<MessageList> {
               ),
               decoration: BoxDecoration(
                 color: MessageBubble.assistantBackgroundColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                  bottomLeft: Radius.circular(6),
+                  bottomRight: Radius.circular(20),
+                ),
               ),
-              child: const ThinkingIndicator(color: Colors.black87),
+              child: const ThinkingIndicator(color: RaimColors.onLime),
             ),
           ),
         );
@@ -419,7 +425,7 @@ class _MessageListState extends State<MessageList> {
 
     // 「考え中」の3つの点を表示するウィジェット
     class ThinkingIndicator extends StatefulWidget {
-      const ThinkingIndicator({super.key, this.color = Colors.white});
+      const ThinkingIndicator({super.key, this.color = RaimColors.text});
 
       /// 点の色
       final Color color;
@@ -505,12 +511,12 @@ class _MissingImageHint extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(Icons.image_not_supported_outlined,
-              color: Colors.white38, size: 28),
+              color: RaimColors.textFaint, size: 28),
           SizedBox(height: 6),
           Text(
             '画像は端末に残っていません',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.white38, fontSize: 10),
+            style: TextStyle(color: RaimColors.textFaint, fontSize: 10),
           ),
         ],
       ),

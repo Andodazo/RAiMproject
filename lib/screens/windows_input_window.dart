@@ -34,6 +34,7 @@ import 'package:raim_prototype/widgets/reconnecting_spinner.dart';
 import 'package:raim_prototype/widgets/voice_settings_panel.dart';
 import 'package:raim_prototype/widgets/account_settings_panel.dart';
 import 'package:raim_prototype/config/raim_config.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// Windows のデスクトップマスコット用の入力小窓。
 ///
@@ -578,12 +579,13 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
   // 見た目
   // ------------------------------------------------------------
 
-  static const _bg = Color(0xFF1B1F26);
-  static const _bg2 = Color(0xFF232830);
-  static const _line = Color(0xFF333A44);
-  static const _text = Color(0xFFE8ECF0);
-  static const _mut = Color(0xFF8B97A4);
-  static const _lime = Color(0xFFA3E635);
+  // 色は RaimColors にまとめた（2026-12-04）。窓の地は一番濃い地、中のパネルは一段明るく
+  static const _bg = RaimColors.base;
+  static const _bg2 = RaimColors.panel;
+  static const _line = RaimColors.line;
+  static const _text = RaimColors.text;
+  static const _mut = RaimColors.textSub;
+  static const _lime = RaimColors.lime;
 
   /// 画像を選ぶとサムネイル列のぶんウィンドウを高くする。
   /// build 中に window 操作はできないので次フレームで行う。
@@ -902,7 +904,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                             _statusText(chat) != null
                         ? _lime
                         : voice.sttError != null
-                        ? const Color(0xFFE06C6C)
+                        ? RaimColors.warn
                         : _mut,
                     fontSize: 13,
                   ),
@@ -939,9 +941,9 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                   child: ElevatedButton(
                     onPressed: chat.isLoading ? null : _send,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7CB827),
-                      foregroundColor: const Color(0xFF0D1116),
-                      disabledBackgroundColor: const Color(0xFF3A4450),
+                      backgroundColor: RaimColors.lime,
+                      foregroundColor: RaimColors.onLime,
+                      disabledBackgroundColor: RaimColors.panelHigh,
                       padding: EdgeInsets.zero,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -976,7 +978,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                                   CircularProgressIndicator(
                                     value: value,
                                     strokeWidth: 2,
-                                    color: const Color(0xFF0D1116),
+                                    color: RaimColors.onLime,
                                   ),
                             ),
                           ),
@@ -1024,7 +1026,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
       child: IconButton(
         icon: Icon(icon, size: 17),
         color: active ? _lime : _mut,
-        disabledColor: const Color(0xFF4B545E),
+        disabledColor: RaimColors.textFaint,
         splashRadius: 17,
         constraints: const BoxConstraints.tightFor(width: 31, height: 31),
         padding: EdgeInsets.zero,
@@ -1059,7 +1061,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             child: Text(
               chat.threadError!,
-              style: const TextStyle(color: Color(0xFFE06C6C), fontSize: 12),
+              style: const TextStyle(color: RaimColors.warn, fontSize: 12),
             ),
           )
         else
@@ -1187,7 +1189,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
               },
               child: const Text(
                 '削除',
-                style: TextStyle(color: Color(0xFFE06C6C), fontSize: 12),
+                style: TextStyle(color: RaimColors.warn, fontSize: 12),
               ),
             ),
           ],
@@ -1356,6 +1358,19 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                   style: TextStyle(color: _mut, fontSize: 12.5),
                 ),
                 Divider(height: 22, color: _line),
+                Text(
+                  'フォント',
+                  style: TextStyle(
+                    color: _text,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                SizedBox(height: 5),
+                Text(
+                  '・Zen Maru Gothic（The Zen Maru Gothic Project Authors、SIL Open Font License 1.1）',
+                  style: TextStyle(color: _mut, fontSize: 12.5),
+                ),
               ],
             ),
           ),
@@ -1394,7 +1409,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
     };
 
     final color = switch (voice.state) {
-      VoiceState.error => const Color(0xFFE06C6C),
+      VoiceState.error => RaimColors.warn,
       VoiceState.listening when voice.sttError != null => const Color(
         0xFFE06C6C,
       ),
@@ -1455,7 +1470,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
               text: _text,
               muted: _mut,
               accent: _lime,
-              error: Color(0xFFE06C6C),
+              error: RaimColors.warn,
               line: _line,
               surface: _bg2,
             ),
@@ -1505,7 +1520,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
               text: _text,
               muted: _mut,
               accent: _lime,
-              error: Color(0xFFE06C6C),
+              error: RaimColors.warn,
               line: _line,
               surface: _bg2,
             ),
@@ -1538,7 +1553,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
               text: _text,
               muted: _mut,
               accent: _lime,
-              error: Color(0xFFE06C6C),
+              error: RaimColors.warn,
               line: _line,
               surface: _bg2,
             ),
@@ -1572,7 +1587,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                 text: _text,
                 muted: _mut,
                 accent: _lime,
-                error: Color(0xFFFF8A80),
+                error: RaimColors.warn,
                 line: _line,
                 surface: _bg2,
               ),
@@ -1690,23 +1705,40 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
                                 vertical: 7,
                               ),
                               decoration: BoxDecoration(
-                                color: isUser ? const Color(0xFF2E4A1E) : _bg2,
-                                borderRadius: BorderRadius.circular(8),
+                                // スマホと同じく、ライムはライム色、自分は暗い地にライム色の枠
+                                color: m.isError
+                                    ? _bg2
+                                    : isUser
+                                        ? RaimColors.userBubble
+                                        : m.plannerCard != null
+                                            ? _bg2
+                                            : MessageBubble.assistantBackgroundColor,
+                                borderRadius: BorderRadius.only(
+                                  topLeft: const Radius.circular(14),
+                                  topRight: const Radius.circular(14),
+                                  bottomLeft: Radius.circular(isUser ? 14 : 4),
+                                  bottomRight: Radius.circular(isUser ? 4 : 14),
+                                ),
                                 // 前の会話のカードで開いた発言、または送信エラー。
                                 border: m.isError
                                     ? Border.all(color: MessageBubble.errorBorderColor)
                                     : focused
-                                        ? Border.all(color: _lime)
-                                        : null,
+                                        ? Border.all(color: RaimColors.limeLight, width: 2)
+                                        : isUser
+                                            ? Border.all(color: RaimColors.userBubbleEdge)
+                                            : null,
                               ),
                               child: Text(
                                 // 予定のカードは本文が無いので、何を入れたかを出す
                                 m.plannerCard == null
                                     ? m.text
                                     : _plannerLogText(m.plannerCard!),
-                                style: const TextStyle(
-                                  color: _text,
+                                style: TextStyle(
+                                  color: isUser || m.isError || m.plannerCard != null
+                                      ? _text
+                                      : RaimColors.onAssistantBubble,
                                   fontSize: 12.5,
+                                  height: 1.45,
                                 ),
                               ),
                             ),
@@ -1782,7 +1814,7 @@ class _SelectedImageStrip extends StatelessWidget {
                 right: -4,
                 child: IconButton(
                   icon: const Icon(Icons.cancel, size: 14),
-                  color: Colors.white70,
+                  color: RaimColors.textSub,
                   splashRadius: 11,
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints.tightFor(

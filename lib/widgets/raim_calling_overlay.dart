@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:raim_prototype/providers/chat_provider.dart' show RaimSleepScreen;
 import 'package:raim_prototype/services/unity_ready_signal.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// 「発信中」「おやすみ中」の暗い画面が出ているかどうか（スマホのみ。2026-12-02）。
 ///
@@ -63,7 +64,7 @@ class RaimCallingOverlay extends StatefulWidget {
 }
 
 class _RaimCallingOverlayState extends State<RaimCallingOverlay> {
-  static const Color _background = Color(0xFF14141F);
+  static const Color _background = RaimColors.base;
 
   /// 「つながりました」を見せておく時間
   static const Duration _connectedHold = Duration(milliseconds: 700);
@@ -164,7 +165,7 @@ class RaimSleepOverlay extends StatefulWidget {
 }
 
 class _RaimSleepOverlayState extends State<RaimSleepOverlay> {
-  static const Color _background = Color(0xFF14141F);
+  static const Color _background = RaimColors.base;
   static const Duration _connectedHold = Duration(milliseconds: 700);
   static const Duration _fadeDuration = Duration(milliseconds: 400);
 
@@ -281,7 +282,7 @@ class RaimCallingCard extends StatefulWidget {
   /// 顔の円の直径。輪はこの2倍まで広がる。
   final double faceSize;
 
-  static const Color accent = Color(0xFFB7F35A);
+  static const Color accent = RaimColors.lime;
 
   @override
   State<RaimCallingCard> createState() => _RaimCallingCardState();
@@ -355,7 +356,7 @@ class _RaimCallingCardState extends State<RaimCallingCard>
           Text(
             'RAiM',
             style: TextStyle(
-              color: Colors.white,
+              color: RaimColors.text,
               fontSize: 28 * scale,
               fontWeight: FontWeight.w600,
               letterSpacing: 4 * scale,
@@ -368,7 +369,7 @@ class _RaimCallingCardState extends State<RaimCallingCard>
           builder: (context, _) => Text(
             _statusText(),
             style: TextStyle(
-              color: widget.connected ? RaimCallingCard.accent : Colors.white70,
+              color: widget.connected ? RaimCallingCard.accent : RaimColors.textSub,
               fontSize: 15 * scale,
               letterSpacing: 1,
             ),
@@ -379,7 +380,7 @@ class _RaimCallingCardState extends State<RaimCallingCard>
           Text(
             '話しかけたら起こすね',
             style: TextStyle(
-              color: Colors.white54,
+              color: RaimColors.textFaint,
               fontSize: 13 * scale,
             ),
           ),
@@ -405,7 +406,7 @@ class _RaimCallingCardState extends State<RaimCallingCard>
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: const Color(0xFF1E2024),
+        color: RaimColors.panelHigh,
         // 寝ている間は縁の色も落とす
         border: Border.all(
           color: widget.sleeping

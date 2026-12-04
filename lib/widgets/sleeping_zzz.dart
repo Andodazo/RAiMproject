@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/chat_provider.dart';
 import 'package:raim_prototype/services/mobile_layout.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// サーバーにつながらない（offline）間、ライムの頭の右上に「Zzz」を浮かべる（スマホのみ）。
 ///
@@ -111,11 +112,11 @@ class _FloatingZState extends State<_FloatingZ>
           child: const Text(
             'Z',
             style: TextStyle(
-              color: Colors.white,
+              color: RaimColors.text,
               fontSize: 22,
               fontWeight: FontWeight.w700,
               shadows: [
-                Shadow(color: Color(0xFFB7F35A), blurRadius: 8),
+                Shadow(color: RaimColors.lime, blurRadius: 8),
                 Shadow(color: Colors.black54, blurRadius: 2),
               ],
             ),

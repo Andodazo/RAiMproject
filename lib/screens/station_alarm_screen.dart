@@ -14,15 +14,16 @@ import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/station_alarm_controller.dart';
 import 'package:raim_prototype/services/station/station_alarm.dart';
 import 'package:raim_prototype/services/station/station_database.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
-const _bg = Color(0xFF111418);
-const _card = Color(0xFF1B1F26);
-const _line = Color(0xFF333A44);
-const _text = Color(0xFFE8ECF0);
-const _mut = Color(0xFF8B97A4);
-const _lime = Color(0xFFB7F35A);
-const _warn = Color(0xFFFFB74D);
-const _err = Color(0xFFFF8A80);
+const _bg = RaimColors.base;
+const _card = RaimColors.panel;
+const _line = RaimColors.line;
+const _text = RaimColors.text;
+const _mut = RaimColors.textSub;
+const _lime = RaimColors.lime;
+const _warn = RaimColors.caution;
+const _err = RaimColors.warn;
 
 class StationAlarmScreen extends StatefulWidget {
   const StationAlarmScreen({super.key, this.initialQuery});

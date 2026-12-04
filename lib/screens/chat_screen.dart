@@ -31,6 +31,7 @@ import 'package:raim_prototype/services/passkey_registration.dart';
 import 'package:raim_prototype/services/unity_communicator.dart';
 import 'package:raim_prototype/services/unity_ready_signal.dart';
 import 'package:raim_prototype/services/mobile_layout.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 class ChatScreen extends StatelessWidget {
   const ChatScreen({super.key});
@@ -71,7 +72,7 @@ class ChatScreen extends StatelessWidget {
         // キーボード表示時に画面全体が縮むのを防ぐ。
         // キャラクター表示や背景のサイズを固定したままにするため false にする。
         resizeToAvoidBottomInset: false,
-        backgroundColor: const Color(0xFF1a1a2e),
+        backgroundColor: RaimColors.base,
         body: _ChatVisibilityReporter(
           enabled: _isMobile,
           child: isWideScreen
@@ -491,15 +492,15 @@ class ChatScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          backgroundColor: const Color(0xFF172433),
+          backgroundColor: RaimColors.panel,
           title: const Text(
             'ログアウトしますか？',
-            style: TextStyle(color: Colors.white),
+            style: TextStyle(color: RaimColors.text),
           ),
           content: const Text(
             '保存済みの認証情報を削除して、RAiMアプリを終了します。'
             '次回起動時はCognito認証から開始します。',
-            style: TextStyle(color: Colors.white70),
+            style: TextStyle(color: RaimColors.textSub),
           ),
           actions: [
             TextButton(

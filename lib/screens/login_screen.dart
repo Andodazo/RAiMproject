@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/auth_provider.dart';
+import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// Cognito 認証を開始する画面です。
 ///
@@ -49,7 +50,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF1a1a2e),
+      backgroundColor: RaimColors.base,
       body: SafeArea(
         child: Consumer<AuthProvider>(
           builder: (context, auth, _) {
@@ -83,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const Text(
             'RAiM',
             style: TextStyle(
-              color: Colors.white,
+              color: RaimColors.text,
               fontSize: 28,
               fontWeight: FontWeight.bold,
               letterSpacing: 3,
@@ -95,7 +96,7 @@ class _LoginScreenState extends State<LoginScreen> {
               errorMessage == null
                   ? 'Cognito で認証してください。'
                   : '認証画面を開けませんでした。',
-              style: const TextStyle(color: Colors.white70),
+              style: const TextStyle(color: RaimColors.textSub),
             ),
           ),
           TextButton.icon(
@@ -133,8 +134,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   ? Icons.open_in_browser
                   : Icons.error_outline,
               color: errorMessage == null
-                  ? Colors.lightGreenAccent
-                  : Colors.redAccent,
+                  ? RaimColors.lime
+                  : RaimColors.warn,
               size: 44,
             ),
             const SizedBox(height: 18),
@@ -144,7 +145,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   : '認証を完了できませんでした',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Colors.white,
+                color: RaimColors.text,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -155,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   '認証が完了すると、Windows では localhost callback、Android/iOS では '
                       'raim://callback の deep link でアプリに戻ります。',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.white70, height: 1.5),
+              style: const TextStyle(color: RaimColors.textSub, height: 1.5),
             ),
             const SizedBox(height: 24),
             if (isWaiting) ...[
@@ -163,7 +164,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 14),
               const Text(
                 'ブラウザでログインを完了してください...',
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(color: RaimColors.textSub),
               ),
             ] else
               ElevatedButton.icon(

@@ -49,6 +49,7 @@ import 'package:raim_prototype/services/mascot_window_service.dart';
 import 'package:raim_prototype/services/tray_service.dart';
 import 'package:raim_prototype/services/mic_stream_service.dart';
 import 'package:raim_prototype/services/raim_log.dart';
+import 'package:raim_prototype/theme/raim_theme.dart';
 
 
 /// iOS の音声の設定。
@@ -401,10 +402,9 @@ class _RaimAppState extends State<RaimApp> with WidgetsBindingObserver {
       // create: (_) => ChatProvider(MockLLMService(), widget.unityBridge),
       child: MaterialApp(
         title: 'RAiM',
-        theme: ThemeData(
-          colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-          useMaterial3: true,
-        ),
+        // 以前は紫の初期値（ColorScheme.fromSeed(deepPurple)）のままだった。
+        // 色とフォントは RaimTheme にまとめた（2026-12-04）
+        theme: RaimTheme.dark,
         home: const SplashScreen(),
       ),
     );
