@@ -77,20 +77,11 @@ void main() {
     addTearDown(chat.dispose);
   });
 
-  testWidgets('空の会話では話題を押した時点で送信する', (tester) async {
+  testWidgets('空の会話では何も出さない（話題の例のボタンも出さない）', (tester) async {
     await tester.pumpWidget(_host(chat));
-    expect(find.text('ライムに話しかけてみて'), findsOneWidget);
-    expect(find.byType(ActionChip), findsNWidgets(3));
-
-    const prompt = 'ちょっと雑談しよう';
-    await tester.tap(find.text(prompt));
-    await tester.pumpAndSettle();
-    expect(server.sent, [prompt]);
-    expect(chat.messages.single.text, prompt);
+    expect(find.text('ライムに話しかけてみて'), findsNothing);
     expect(find.byType(ActionChip), findsNothing);
-
-    server.reply({'type': 'chat', 'text': 'うん、話そう！'});
-    await tester.pumpAndSettle();
+    expect(find.byType(ListView), findsNothing);
   });
 
   testWidgets('自分の送信では末尾へ戻り、閲覧中の返答とエラーにはボタンが出る', (tester) async {

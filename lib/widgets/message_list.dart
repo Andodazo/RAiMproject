@@ -20,11 +20,6 @@ class MessageList extends StatefulWidget {
 class _MessageListState extends State<MessageList> {
   final ScrollController _scrollController = ScrollController();
   static const double _followThreshold = 120;
-  static const List<String> _suggestedPrompts = [
-    'ちょっと雑談しよう',
-    'おすすめの気分転換は？',
-    '元気が出るひと言ちょうだい',
-  ];
 
   List<Message> _previousMessages = const [];
   String? _threadId;
@@ -118,36 +113,6 @@ class _MessageListState extends State<MessageList> {
     super.dispose();
   }
 
-  Widget _buildEmptyConversation(ChatProvider provider) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'ライムに話しかけてみて',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 4,
-              alignment: WrapAlignment.center,
-              children: [
-                for (final prompt in _suggestedPrompts)
-                  ActionChip(
-                    label: Text(prompt),
-                    onPressed: () => provider.sendUserMessage(prompt),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     // 吹き出しに「感情: …」を出すか（設定で切り替える）
@@ -198,7 +163,10 @@ class _MessageListState extends State<MessageList> {
             !provider.hasMoreHistory) {
           _followLatest = true;
           _hasNewReply = false;
-          return _buildEmptyConversation(provider);
+          // 空の会話では何も出さず、入力欄の「何でも話してね」だけを見せる。
+          // 話題の例のボタンを置いていたが、ライムの体に重なり、
+          // 上のバーと見た目もそろわず安っぽく見えたので外した（2026-12-04）
+          return const SizedBox.shrink();
         }
 
         // 過去メッセージの遡り。
