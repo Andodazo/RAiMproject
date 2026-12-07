@@ -3,6 +3,13 @@ using UnityEngine;
 
 namespace RAiM.Companion
 {
+    [Serializable] public class PortraitIdleAccent
+    {
+        public AnimationClip clip;
+        public AnimationCurve gazeYaw;
+        public AnimationCurve gazePitch;
+    }
+
     [Serializable] public class PerformancePhrase
     {
         public string key;
@@ -20,6 +27,8 @@ namespace RAiM.Companion
         [Range(.2f, 2)] public float portraitTransitionSeconds = .43f;
         [Range(.2f, 2)] public float portraitContactReleaseSeconds = .4f;
         public AnimationClip[] idles;
+        [Tooltip("One-shot standing gestures. The clip name is its preview key; gaze curves use clip seconds and degrees.")]
+        public PortraitIdleAccent[] portraitIdleAccents;
         public AnimationClip talk;
         [Tooltip("Subtle additive breathing loop, played independently of the selected portrait.")]
         public AnimationClip breathing;
