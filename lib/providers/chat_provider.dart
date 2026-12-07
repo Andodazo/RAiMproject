@@ -296,6 +296,7 @@ class ChatProvider extends ChangeNotifier implements ReassembleHandler {
   ///
   /// ウェイクワード検知が、ライム自身の声で反応しないように使う。
   ValueListenable<bool> get isSpeaking => _audioQueue.playing;
+  ValueListenable<double> get speechAmplitude => _audioQueue.speechAmplitude;
 
   /// サーバーの人格（'bright' | 'downer'）。metadata / chat_end で更新する。
   /// 駅アラームの声を人格に合わせるため、StationAlarmController が参照する。

@@ -6,6 +6,35 @@ import 'package:raim_prototype/models/llm_response.dart';
 import 'package:raim_prototype/services/audio_chunk_assembler.dart';
 
 void main() {
+  group('WavSpeechLevel', () {
+    test('follows silence, quiet and loud PCM at the playback position', () {
+      // 各100msのステレオ。左右が逆位相でも声の強さを拾う。
+      final samples = ByteData(4 * 4410 * 4);
+      for (var frame = 0; frame < 4410 * 4; frame++) {
+        final sample = [0, 2048, 8192, 0][frame ~/ 4410];
+        samples.setInt16(frame * 4, sample, Endian.little);
+        samples.setInt16(frame * 4 + 2, -sample, Endian.little);
+      }
+      final wav = base64Decode(_base64Wav(samples.buffer.asUint8List()));
+      final header = ByteData.sublistView(wav);
+      header.setUint16(22, 2, Endian.little);
+      header.setUint32(28, 44100 * 4, Endian.little);
+      header.setUint16(32, 4, Endian.little);
+      final level = WavSpeechLevel.tryParse(wav)!;
+      final values = [-10, 50, 150, 250, 350, 400]
+          .map((ms) => level.at(Duration(milliseconds: ms)));
+      expect(values, [0, 0, .2, .75, 0, 0]);
+    });
+
+    test('ignores unsupported and incomplete audio', () {
+      final wav = base64Decode(_base64Wav([0, 0]));
+      expect(WavSpeechLevel.tryParse(wav.sublist(0, 11)), isNull);
+      expect(WavSpeechLevel.tryParse(wav.sublist(0, wav.length - 1)), isNull);
+      wav[20] = 3; // IEEE float
+      expect(WavSpeechLevel.tryParse(wav), isNull);
+    });
+  });
+
   group('LLMResponse audio part metadata', () {
     test('parses multipart fields', () {
       final response = LLMResponse.fromJson({
