@@ -64,6 +64,57 @@ Transform:
   - {fileID: 8934874314622391931}
   m_Father: {fileID: 8964352965871207068}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &264258258216601059
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9114660667640425129}
+  - component: {fileID: 4303896693340672116}
+  m_Layer: 1
+  m_Name: HairFringe_L_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9114660667640425129
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 264258258216601059}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.051999994, y: 0.17113574, z: 0.11970957}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3472616601542336292}
+  - {fileID: 9037753000763823102}
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4303896693340672116
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 264258258216601059}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.108
+  m_gravityPower: 0.093
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.43
+  m_jointRadius: 0.0035
 --- !u!1 &285811645151938270
 GameObject:
   m_ObjectHideFlags: 0
@@ -476,6 +527,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1723016917272273478}
+  - component: {fileID: 5947168671537363880}
   m_Layer: 1
   m_Name: Chest
   m_TagString: Untagged
@@ -501,6 +553,23 @@ Transform:
   - {fileID: 1076705193720507758}
   m_Father: {fileID: 7580913937416191030}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5947168671537363880
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1129458926528130148}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 1
+  Offset: {x: -5.4916826e-12, y: 0.0012937199, z: -0.0001041988}
+  Radius: 0.00049
+  Tail: {x: -9.0266674e-12, y: 0.0017244917, z: -0.00017655338}
+  Normal: {x: 0, y: 1, z: 0}
 --- !u!1 &1148372712862952926
 GameObject:
   m_ObjectHideFlags: 0
@@ -510,6 +579,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8908700049937752867}
+  - component: {fileID: 6302112057825909248}
+  - component: {fileID: 6613191314735037213}
+  - component: {fileID: 1240995121987851520}
   m_Layer: 1
   m_Name: Head
   m_TagString: Untagged
@@ -533,8 +605,60 @@ Transform:
   - {fileID: 6051213949352564769}
   - {fileID: 1523537147791683363}
   - {fileID: 3408262967889294049}
+  - {fileID: 58042240229215248}
   m_Father: {fileID: 8177752594192283175}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6302112057825909248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148372712862952926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 0
+  Offset: {x: -0.00046, y: 0.00046348182, z: 0.00041734986}
+  Radius: 0.00046
+  Tail: {x: -0.00046, y: 0.00046348182, z: 0.00041734986}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!114 &6613191314735037213
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148372712862952926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 0
+  Offset: {x: 0.00045999995, y: 0.00046348185, z: 0.0004173498}
+  Radius: 0.00046
+  Tail: {x: 0.00045999995, y: 0.00046348185, z: 0.0004173498}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!114 &1240995121987851520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1148372712862952926}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 1
+  Offset: {x: -5.25242e-12, y: 0.0008122563, z: -0.00013722769}
+  Radius: 0.0007
+  Tail: {x: -8.7513816e-12, y: 0.00029358154, z: -0.00022540544}
+  Normal: {x: 0, y: 1, z: 0}
 --- !u!1 &1158874899500426904
 GameObject:
   m_ObjectHideFlags: 0
@@ -797,6 +921,56 @@ SkinnedMeshRenderer:
     m_Center: {x: 0, y: 0.013717741, z: 0.000662539}
     m_Extent: {x: 0.00020800006, y: 0.00019043777, z: 0.00028106244}
   m_DirtyAABB: 0
+--- !u!1 &1729253378192121898
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3867505045470559868}
+  - component: {fileID: 8759456462169399381}
+  m_Layer: 1
+  m_Name: HairSide_L_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3867505045470559868
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1729253378192121898}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.102, y: 0.13162103, z: 0.02507559}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 651271007925835579}
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8759456462169399381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1729253378192121898}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.052
+  m_gravityPower: 0.093
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.41
+  m_jointRadius: 0.005
 --- !u!1 &1765488475297803305
 GameObject:
   m_ObjectHideFlags: 0
@@ -831,6 +1005,90 @@ Transform:
   - {fileID: 7580913937416191030}
   m_Father: {fileID: 5666621977586530192}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1817406570153509377
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8120161183459228438}
+  - component: {fileID: 4010950534121765052}
+  - component: {fileID: 8171165361938567851}
+  - component: {fileID: 7354774913569326327}
+  m_Layer: 1
+  m_Name: HairFringe_Center_Clearance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8120161183459228438
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817406570153509377}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4010950534121765052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817406570153509377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177ea458e237fee41b0902e3006c744b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  Name: HairFringe_Center forehead
+  Colliders:
+  - {fileID: 8171165361938567851}
+  - {fileID: 7354774913569326327}
+--- !u!114 &8171165361938567851
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817406570153509377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 2
+  Offset: {x: 0.0006128758, y: 0.13216066, z: 0.1310249}
+  Radius: 0
+  Tail: {x: 0, y: 0, z: 0}
+  Normal: {x: 0.000000038977458, y: -0.015746173, z: 0.999876}
+--- !u!114 &7354774913569326327
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1817406570153509377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 4
+  Offset: {x: 0.000612876, y: 0.13204274, z: 0.13852404}
+  Radius: 0.0175
+  Tail: {x: 0.0013534281, y: 0.07421764, z: 0.14296404}
+  Normal: {x: 0, y: 1, z: 0}
 --- !u!1 &1972930321624922065
 GameObject:
   m_ObjectHideFlags: 0
@@ -896,6 +1154,55 @@ Transform:
   - {fileID: 8908700049937752867}
   m_Father: {fileID: 1723016917272273478}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2342701219455516243
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2906092502938786339}
+  - component: {fileID: 5562129206373936984}
+  m_Layer: 1
+  m_Name: HairFringe_L_Tip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2906092502938786339
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2342701219455516243}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0006511752, y: -0.05084617, z: 0.0039042365}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3472616601542336292}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5562129206373936984
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2342701219455516243}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.061
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.003
 --- !u!1 &2380939544009303864
 GameObject:
   m_ObjectHideFlags: 0
@@ -1152,6 +1459,56 @@ Transform:
   - {fileID: 757827521117066858}
   m_Father: {fileID: 2979062189666845132}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3324827509489771168
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3445847425161411662}
+  - component: {fileID: 7031223685502259840}
+  m_Layer: 1
+  m_Name: HairNape_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3445847425161411662
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3324827509489771168}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.0000000040075, y: 0.117638566, z: -0.10316053}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8426039528186165889}
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7031223685502259840
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3324827509489771168}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.081
+  m_gravityPower: 0.11
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.45
+  m_jointRadius: 0.005
 --- !u!1 &3353894842939967210
 GameObject:
   m_ObjectHideFlags: 0
@@ -1245,6 +1602,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1020705600997652793}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &3701684896128147996
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5941705041436040880}
+  - component: {fileID: 8742427251975601968}
+  m_Layer: 1
+  m_Name: HairFringe_R_Tip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5941705041436040880
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3701684896128147996}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0006511752, y: -0.05084617, z: 0.0039042365}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1977228845122343848}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8742427251975601968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3701684896128147996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.061
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.003
 --- !u!1 &3838666483696469686
 GameObject:
   m_ObjectHideFlags: 0
@@ -1277,6 +1683,90 @@ Transform:
   - {fileID: 5404376892147298232}
   m_Father: {fileID: 4314135558209937995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4069982134330927233
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3943957736977907082}
+  - component: {fileID: 1331115579748224895}
+  - component: {fileID: 6717022061058266424}
+  - component: {fileID: 3738127367521145981}
+  m_Layer: 1
+  m_Name: HairFringe_L_Clearance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3943957736977907082
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4069982134330927233}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1331115579748224895
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4069982134330927233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177ea458e237fee41b0902e3006c744b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  Name: HairFringe_L forehead
+  Colliders:
+  - {fileID: 6717022061058266424}
+  - {fileID: 3738127367521145981}
+--- !u!114 &6717022061058266424
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4069982134330927233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 2
+  Offset: {x: -0.048360456, y: 0.12737574, z: 0.11623935}
+  Radius: 0
+  Tail: {x: 0, y: 0, z: 0}
+  Normal: {x: -0.41036466, y: -0.014359224, z: 0.9118085}
+--- !u!114 &3738127367521145981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4069982134330927233}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 4
+  Offset: {x: -0.05143819, y: 0.12726809, z: 0.12307788}
+  Radius: 0.0155
+  Tail: {x: -0.050787017, y: 0.07642186, z: 0.1269821}
+  Normal: {x: 0, y: 1, z: 0}
 --- !u!1 &4119389377661660405
 GameObject:
   m_ObjectHideFlags: 0
@@ -1584,6 +2074,55 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2051806495345483777}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4637983777963765075
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2419110036463602430}
+  - component: {fileID: 8135167927724433434}
+  m_Layer: 1
+  m_Name: HairSide_L_Tip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2419110036463602430
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4637983777963765075}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000850878023, y: -0.0664397018, z: 0.00510158979}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 651271007925835579}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8135167927724433434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4637983777963765075}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.032
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.27
+  m_jointRadius: 0.004
 --- !u!1 &4745118446245960067
 GameObject:
   m_ObjectHideFlags: 0
@@ -1648,6 +2187,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8751713059843528284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4962320413427099087
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3472616601542336292}
+  - component: {fileID: 3015791577428227359}
+  m_Layer: 1
+  m_Name: HairFringe_L_Mid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3472616601542336292
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4962320413427099087}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0005617982, y: -0.043867286, z: 0.003368361}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2906092502938786339}
+  - {fileID: 9037753000763823104}
+  m_Father: {fileID: 9114660667640425129}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3015791577428227359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4962320413427099087}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.061
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.003
 --- !u!1 &5048026157093720315
 GameObject:
   m_ObjectHideFlags: 0
@@ -1923,6 +2513,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 8908700049937752867}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &5838639540763788667
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4286363148239041974}
+  - component: {fileID: 6084129436244935127}
+  m_Layer: 1
+  m_Name: HairFringe_R_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4286363148239041974
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5838639540763788667}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.052000005, y: 0.1711357, z: 0.119709596}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1977228845122343848}
+  - {fileID: 9037753000763823110}
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6084129436244935127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5838639540763788667}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.108
+  m_gravityPower: 0.093
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.43
+  m_jointRadius: 0.0035
 --- !u!1 &5887502721602986546
 GameObject:
   m_ObjectHideFlags: 0
@@ -2193,8 +2834,60 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   Vrm: {fileID: 11400000, guid: d16d154382d71bd4aaed2e7c41143618, type: 2}
   SpringBone:
-    ColliderGroups: []
-    Springs: []
+    ColliderGroups:
+    - {fileID: 3017751011523048909}
+    - {fileID: 1331115579748224895}
+    - {fileID: 4010950534121765052}
+    - {fileID: 6206084988332991128}
+    Springs:
+    - Name: HairSide_L
+      ColliderGroups:
+      - {fileID: 3017751011523048909}
+      Joints:
+      - {fileID: 8759456462169399381}
+      - {fileID: 5721018052539037489}
+      - {fileID: 8135167927724433434}
+      Center: {fileID: 4310388219106087472}
+    - Name: HairSide_R
+      ColliderGroups:
+      - {fileID: 3017751011523048909}
+      Joints:
+      - {fileID: 6679986782214500438}
+      - {fileID: 7878249202650410340}
+      - {fileID: 1870280044600566028}
+      Center: {fileID: 4310388219106087472}
+    - Name: HairNape
+      ColliderGroups:
+      - {fileID: 3017751011523048909}
+      Joints:
+      - {fileID: 7031223685502259840}
+      - {fileID: 6763132978112896716}
+      - {fileID: 4890000951154709903}
+      Center: {fileID: 4310388219106087472}
+    - Name: HairFringe_L
+      ColliderGroups:
+      - {fileID: 1331115579748224895}
+      Joints:
+      - {fileID: 4303896693340672116}
+      - {fileID: 3015791577428227359}
+      - {fileID: 5562129206373936984}
+      Center: {fileID: 4310388219106087472}
+    - Name: HairFringe_Center
+      ColliderGroups:
+      - {fileID: 4010950534121765052}
+      Joints:
+      - {fileID: 2941192245781203806}
+      - {fileID: 7929247370123380884}
+      - {fileID: 1143841053188013463}
+      Center: {fileID: 4310388219106087472}
+    - Name: HairFringe_R
+      ColliderGroups:
+      - {fileID: 6206084988332991128}
+      Joints:
+      - {fileID: 6084129436244935127}
+      - {fileID: 5904063752525422002}
+      - {fileID: 8742427251975601968}
+      Center: {fileID: 4310388219106087472}
   UpdateType: 0
   DrawLookAtGizmo: 1
   LookAtTarget: {fileID: 0}
@@ -2263,6 +2956,191 @@ Transform:
   - {fileID: 719096102083528453}
   m_Father: {fileID: 8077219865654785118}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6329528638532997206
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 928114842754004891}
+  - component: {fileID: 6206084988332991128}
+  - component: {fileID: 7026601595499270440}
+  - component: {fileID: 8688533152674582390}
+  m_Layer: 1
+  m_Name: HairFringe_R_Clearance
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &928114842754004891
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6329528638532997206}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6206084988332991128
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6329528638532997206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177ea458e237fee41b0902e3006c744b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  Name: HairFringe_R forehead
+  Colliders:
+  - {fileID: 7026601595499270440}
+  - {fileID: 8688533152674582390}
+--- !u!114 &7026601595499270440
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6329528638532997206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 2
+  Offset: {x: 0.049484063, y: 0.12737569, z: 0.11623935}
+  Radius: 0
+  Tail: {x: 0, y: 0, z: 0}
+  Normal: {x: 0.41036478, y: -0.014359208, z: 0.91180843}
+--- !u!114 &8688533152674582390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6329528638532997206}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 35bfb658269b2af478e501de243deda6, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  ColliderType: 4
+  Offset: {x: 0.052561805, y: 0.12726809, z: 0.12307788}
+  Radius: 0.0155
+  Tail: {x: 0.053212978, y: 0.076421715, z: 0.12698212}
+  Normal: {x: 0, y: 1, z: 0}
+--- !u!1 &6407187186375521675
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7004313559375445986}
+  - component: {fileID: 7878249202650410340}
+  m_Layer: 1
+  m_Name: HairSide_R_Mid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7004313559375445986
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6407187186375521675}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000975824217, y: -0.0761959625, z: 0.00585072681}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7055718340036539238}
+  m_Father: {fileID: 1795632308163368869}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7878249202650410340
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6407187186375521675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.032
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.27
+  m_jointRadius: 0.004
+--- !u!1 &6434104422717171219
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3609051829267248739}
+  - component: {fileID: 7929247370123380884}
+  m_Layer: 1
+  m_Name: HairFringe_Center_Mid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3609051829267248739
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6434104422717171219}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0006128708, y: -0.04785522, z: 0.0036745756}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 4017492595646008702}
+  - {fileID: 9037753000763823108}
+  m_Father: {fileID: 841183937565487393}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7929247370123380884
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6434104422717171219}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.049
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.003
 --- !u!1 &6725321913346504621
 GameObject:
   m_ObjectHideFlags: 0
@@ -2440,6 +3318,18 @@ SkinnedMeshRenderer:
   - {fileID: 3967976851998616213}
   - {fileID: 658716725525620204}
   - {fileID: 122943656561357317}
+  - {fileID: 3867505045470559868}
+  - {fileID: 651271007925835579}
+  - {fileID: 1795632308163368869}
+  - {fileID: 7004313559375445986}
+  - {fileID: 3445847425161411662}
+  - {fileID: 8426039528186165889}
+  - {fileID: 9037753000763823102}
+  - {fileID: 9037753000763823104}
+  - {fileID: 9037753000763823106}
+  - {fileID: 9037753000763823108}
+  - {fileID: 9037753000763823110}
+  - {fileID: 9037753000763823112}
   m_BlendShapeWeights:
   - 0
   - 0
@@ -2564,6 +3454,105 @@ MeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &6998039115344627166
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8426039528186165889}
+  - component: {fileID: 6763132978112896716}
+  m_Layer: 1
+  m_Name: HairNape_Mid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8426039528186165889
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6998039115344627166}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000928131702, y: -0.0724719546, z: 0.00556477789}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5813761873407313208}
+  m_Father: {fileID: 3445847425161411662}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6763132978112896716
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6998039115344627166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.05
+  m_gravityPower: 0.13
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.004
+--- !u!1 &7437044528009127245
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5813761873407313208}
+  - component: {fileID: 4890000951154709903}
+  m_Layer: 1
+  m_Name: HairNape_Tip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5813761873407313208
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7437044528009127245}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.00100089553, y: -0.0781536236, z: 0.00600104632}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8426039528186165889}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4890000951154709903
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7437044528009127245}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.05
+  m_gravityPower: 0.13
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.004
 --- !u!1 &7440853092226076124
 GameObject:
   m_ObjectHideFlags: 0
@@ -2601,6 +3590,218 @@ Transform:
   - {fileID: 6429690629055720499}
   m_Father: {fileID: 2051806495345483777}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7652918320016932392
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1795632308163368869}
+  - component: {fileID: 6679986782214500438}
+  m_Layer: 1
+  m_Name: HairSide_R_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1795632308163368869
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7652918320016932392}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.102, y: 0.13162108, z: 0.02507558}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7004313559375445986}
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6679986782214500438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7652918320016932392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.052
+  m_gravityPower: 0.093
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.41
+  m_jointRadius: 0.005
+--- !u!1 &7686503974077482011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 841183937565487393}
+  - component: {fileID: 2941192245781203806}
+  m_Layer: 1
+  m_Name: HairFringe_Center_Root
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &841183937565487393
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7686503974077482011}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0000000052784594, y: 0.1798984, z: 0.13484949}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3609051829267248739}
+  - {fileID: 9037753000763823106}
+  m_Father: {fileID: 58042240229215248}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2941192245781203806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7686503974077482011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.092
+  m_gravityPower: 0.093
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.43
+  m_jointRadius: 0.0035
+--- !u!1 &7749734822365571773
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 58042240229215248}
+  - component: {fileID: 9037753000763823100}
+  - component: {fileID: 3017751011523048909}
+  m_Layer: 1
+  m_Name: HairRig
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &58042240229215248
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7749734822365571773}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.01, y: 0.01, z: 0.01}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 3867505045470559868}
+  - {fileID: 1795632308163368869}
+  - {fileID: 3445847425161411662}
+  - {fileID: 9114660667640425129}
+  - {fileID: 3943957736977907082}
+  - {fileID: 841183937565487393}
+  - {fileID: 8120161183459228438}
+  - {fileID: 4286363148239041974}
+  - {fileID: 928114842754004891}
+  m_Father: {fileID: 8908700049937752867}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3017751011523048909
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7749734822365571773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 177ea458e237fee41b0902e3006c744b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  Name: Hair clearance
+  Colliders:
+  - {fileID: 6302112057825909248}
+  - {fileID: 6613191314735037213}
+  - {fileID: 1240995121987851520}
+  - {fileID: 5947168671537363880}
+--- !u!1 &7782931753641537090
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1977228845122343848}
+  - component: {fileID: 5904063752525422002}
+  m_Layer: 1
+  m_Name: HairFringe_R_Mid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1977228845122343848
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7782931753641537090}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0005617982, y: -0.043867286, z: 0.003368361}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5941705041436040880}
+  - {fileID: 9037753000763823112}
+  m_Father: {fileID: 4286363148239041974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5904063752525422002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7782931753641537090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.061
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.003
 --- !u!1 &7811500700700375749
 GameObject:
   m_ObjectHideFlags: 0
@@ -2969,6 +4170,105 @@ Transform:
   - {fileID: 7364470906270017937}
   m_Father: {fileID: 761417312499113671}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8212658359945975641
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 651271007925835579}
+  - component: {fileID: 5721018052539037489}
+  m_Layer: 1
+  m_Name: HairSide_L_Mid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &651271007925835579
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8212658359945975641}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000975823708, y: -0.0761959228, z: 0.00585072376}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2419110036463602430}
+  m_Father: {fileID: 3867505045470559868}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5721018052539037489
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8212658359945975641}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.032
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.27
+  m_jointRadius: 0.004
+--- !u!1 &8366594418487366981
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7055718340036539238}
+  - component: {fileID: 1870280044600566028}
+  m_Layer: 1
+  m_Name: HairSide_R_Tip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7055718340036539238
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8366594418487366981}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.000850878025, y: -0.0664397019, z: 0.0051015898}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7004313559375445986}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1870280044600566028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8366594418487366981}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.032
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.27
+  m_jointRadius: 0.004
 --- !u!1 &8420918618954013518
 GameObject:
   m_ObjectHideFlags: 0
@@ -3064,6 +4364,55 @@ Transform:
   - {fileID: 1753288896529379130}
   m_Father: {fileID: 1979155107939916882}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9008079761879355580
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4017492595646008702}
+  - component: {fileID: 1143841053188013463}
+  m_Layer: 1
+  m_Name: HairFringe_Center_Tip
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4017492595646008702
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9008079761879355580}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.0007405522, y: -0.057825055, z: 0.004440112}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3609051829267248739}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1143841053188013463
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9008079761879355580}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a942e03b39600e41a1b161e958048f7, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  m_stiffnessForce: 0.049
+  m_gravityPower: 0.105
+  m_gravityDir: {x: 0, y: -1, z: 0}
+  m_dragForce: 0.32
+  m_jointRadius: 0.003
 --- !u!1 &9083694147667485538
 GameObject:
   m_ObjectHideFlags: 0
@@ -3262,4 +4611,218 @@ Transform:
   - {fileID: 5747639275714353415}
   - {fileID: 7716861304011285000}
   m_Father: {fileID: 161589261208914858}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9037753000763823100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7749734822365571773}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9de17ae7733d4fb4937dc00256ed643f, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  strands:
+  - simulatedTip: {fileID: 2906092502938786339}
+    rootSkin: {fileID: 9037753000763823102}
+    middleSkin: {fileID: 9037753000763823104}
+    restTip: {x: -0.0507870206, y: 0.076422284, z: 0.126982167}
+    outward: {x: -0.707106781, y: -0.0111341907, z: 0.707019116}
+  - simulatedTip: {fileID: 4017492595646008702}
+    rootSkin: {fileID: 9037753000763823106}
+    middleSkin: {fileID: 9037753000763823108}
+    restTip: {x: 0.00135342828, y: 0.074218125, z: 0.142964178}
+    outward: {x: 2.76500097e-15, y: -0.0157461242, z: 0.999876022}
+  - simulatedTip: {fileID: 5941705041436040880}
+    rootSkin: {fileID: 9037753000763823110}
+    middleSkin: {fileID: 9037753000763823112}
+    restTip: {x: 0.0532129784, y: 0.076422244, z: 0.126982194}
+    outward: {x: 0.707106781, y: -0.0111341917, z: 0.707019116}
+--- !u!1 &9037753000763823101
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9037753000763823102}
+  m_Layer: 1
+  m_Name: FringeSkin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9037753000763823102
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037753000763823101}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 9114660667640425129}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9037753000763823103
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9037753000763823104}
+  m_Layer: 1
+  m_Name: FringeSkin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9037753000763823104
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037753000763823103}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3472616601542336292}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9037753000763823105
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9037753000763823106}
+  m_Layer: 1
+  m_Name: FringeSkin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9037753000763823106
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037753000763823105}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 841183937565487393}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9037753000763823107
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9037753000763823108}
+  m_Layer: 1
+  m_Name: FringeSkin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9037753000763823108
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037753000763823107}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3609051829267248739}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9037753000763823109
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9037753000763823110}
+  m_Layer: 1
+  m_Name: FringeSkin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9037753000763823110
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037753000763823109}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4286363148239041974}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &9037753000763823111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 9037753000763823112}
+  m_Layer: 1
+  m_Name: FringeSkin
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &9037753000763823112
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9037753000763823111}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1977228845122343848}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
