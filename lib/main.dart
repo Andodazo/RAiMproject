@@ -355,12 +355,13 @@ class _RaimAppState extends State<RaimApp> with WidgetsBindingObserver {
               final chat = context.read<ChatProvider>();
               final voice = context.read<VoiceController>();
               final speaking = chat.isSpeaking;
+              final amplitude = chat.speechAmplitude;
               void sync() => bridge.setMotionState(
                 listening: voice.isTranscribing, thinking: chat.isThinking,
                 researching: chat.isUsingTool, speaking: speaking.value,
-                replyOpen: chat.isLoading,
+                replyOpen: chat.isLoading, amplitude: amplitude.value,
               );
-              final signals = Listenable.merge([chat, voice, speaking]);
+              final signals = Listenable.merge([chat, voice, speaking, amplitude]);
               signals.addListener(sync);
               sync();
               return () => signals.removeListener(sync);

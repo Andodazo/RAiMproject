@@ -6,7 +6,8 @@ mixin PortraitMotionBridge {
   final int _motionGeneration = DateTime.now().microsecondsSinceEpoch;
   int _motionSequence = 0;
   int _replyId = 0;
-  ({bool listening, bool thinking, bool researching, bool speaking, bool replyOpen})? _last;
+  ({bool listening, bool thinking, bool researching, bool speaking,
+      bool replyOpen, double amplitude})? _last;
   String? _motionSnapshot;
   String? get motionSnapshot => _motionSnapshot;
 
@@ -14,9 +15,10 @@ mixin PortraitMotionBridge {
 
   void setMotionState({required bool listening, required bool thinking,
       required bool researching, required bool speaking,
-      required bool replyOpen}) {
+      required bool replyOpen, double amplitude = 0}) {
     final flags = (listening: listening, thinking: thinking, researching: researching,
-        speaking: speaking, replyOpen: replyOpen);
+        speaking: speaking, replyOpen: replyOpen,
+        amplitude: speaking ? amplitude : 0.0);
     if (flags == _last) return;
     // isLoading marks an entire reply, including the silences between audio chunks.
     if (replyOpen && _last?.replyOpen != true) _replyId++;
@@ -24,7 +26,8 @@ mixin PortraitMotionBridge {
     final message = jsonEncode({'type': 'portrait_state',
       'generation': _motionGeneration, 'sequence': ++_motionSequence,
       'listening': listening, 'thinking': thinking, 'external_work': researching,
-      'playing': speaking, 'reply_id': _replyId, 'reply_open': replyOpen});
+      'playing': speaking, 'reply_id': _replyId, 'reply_open': replyOpen,
+      'amplitude': flags.amplitude});
     _motionSnapshot = message;
     deliverMotionState(message);
   }

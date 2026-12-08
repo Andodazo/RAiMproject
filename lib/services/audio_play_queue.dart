@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import 'package:raim_prototype/services/audio_chunk_assembler.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 
 /// サーバーから届いた audio_chunk を順番に再生するためのクラス
@@ -35,10 +36,36 @@ class AudioPlayQueue {
   /// 1文ごとに false → true と揺れるので、使う側で少し待ってから
   /// 判断すること（VoiceController は 0.7 秒待っている）。
   final ValueNotifier<bool> playing = ValueNotifier<bool>(false);
+  final ValueNotifier<double> speechAmplitude = ValueNotifier<double>(0);
+  Timer? _speechTimer;
 
   void _setPlaying(bool value) {
     _isPlaying = value;
+    if (!value) _speechTimer?.cancel();
     if (!_disposed) playing.value = value;
+    if (!value && !_disposed) speechAmplitude.value = 0;
+  }
+
+  void _followSpeech(Uint8List bytes) {
+    final levels = WavSpeechLevel.tryParse(bytes);
+    if (levels == null) return;
+    var reading = false;
+    _speechTimer = Timer.periodic(WavSpeechLevel.window, (timer) async {
+      if (reading || _starting || _player.state != PlayerState.playing) return;
+      reading = true;
+      Duration? position;
+      try {
+        position = await _player.getCurrentPosition();
+      } on Exception {
+        // デバイス切断などで位置が読めない間は口を閉じる。
+      } finally {
+        reading = false;
+      }
+      // 次の文や割り込みの後に、前の文の位置が返ることがある。
+      if (timer.isActive) {
+        speechAmplitude.value = position == null ? 0 : levels.at(position);
+      }
+    });
   }
 
   /// 1件の音声が鳴り始めたとき。enqueueBytes の tag が渡る。
@@ -79,6 +106,8 @@ class AudioPlayQueue {
   int _consecutiveFailures = 0;
 
   AudioPlayQueue() {
+    // 再生位置は口の更新時だけ取得する。
+    _player.positionUpdater = null;
     // 1つの音声が終わったら、次の音声を再生する
     _completeSubscription = _player.onPlayerComplete.listen(
       (_) {
@@ -210,10 +239,12 @@ class AudioPlayQueue {
   /// ChatProvider の dispose から呼び出す。
   Future<void> dispose() async {
     _disposed = true;
+    _speechTimer?.cancel();
     _queue.clear();
     await _completeSubscription.cancel();
     await _player.dispose();
     playing.dispose();
+    speechAmplitude.dispose();
   }
 
   /// キューの先頭にある音声を1つ再生する
@@ -241,6 +272,7 @@ class AudioPlayQueue {
       // バイト列から音声を再生する
       _starting = true;
       try {
+        _followSpeech(audio.bytes);
         await _player.play(
           BytesSource(
             audio.bytes,

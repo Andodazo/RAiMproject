@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:raim_prototype/services/raim_log.dart';
 
@@ -514,4 +515,53 @@ class _ParsedWav {
 
   final Uint8List formatBytes;
   final Uint8List data;
+}
+
+/// 読み上げの16ビットPCM WAVから、再生位置に対応する口の開きを求める。
+class WavSpeechLevel {
+  static const window = Duration(milliseconds: 40);
+  final ByteData _samples;
+  final int _sampleRate;
+  final int _channels;
+
+  WavSpeechLevel._(this._samples, this._sampleRate, this._channels);
+
+  static WavSpeechLevel? tryParse(Uint8List bytes) {
+    if (!WavDataMerger._looksLikeWav(bytes)) return null;
+    try {
+      final wav = WavDataMerger._parse(bytes);
+      final fmt = ByteData.sublistView(wav.formatBytes);
+      if (fmt.lengthInBytes < 16 || fmt.getUint16(0, Endian.little) != 1 ||
+          fmt.getUint16(14, Endian.little) != 16) {
+        return null;
+      }
+      final channels = fmt.getUint16(2, Endian.little);
+      final rate = fmt.getUint32(4, Endian.little);
+      if (channels == 0 || rate == 0 ||
+          fmt.getUint16(12, Endian.little) != channels * 2) {
+        return null;
+      }
+      return WavSpeechLevel._(ByteData.sublistView(wav.data), rate, channels);
+    } on FormatException {
+      return null;
+    }
+  }
+
+  double at(Duration position) {
+    final frame =
+        position.inMicroseconds * _sampleRate ~/ Duration.microsecondsPerSecond;
+    final frames = _samples.lengthInBytes ~/ (2 * _channels);
+    if (position.isNegative || frame >= frames) return 0;
+    final halfWindow = math.max(1, _sampleRate * window.inMilliseconds ~/ 2000);
+    final start = math.max(0, frame - halfWindow) * _channels;
+    final end = math.min(frames, frame + halfWindow) * _channels;
+    var sum = 0.0;
+    for (var i = start; i < end; i++) {
+      final value = _samples.getInt16(i * 2, Endian.little) / 32768;
+      sum += value * value;
+    }
+    // 小声でも口元に現れるようにし、ごく小さな揺れは同じ段階にまとめる。
+    final rms = math.sqrt(sum / (end - start));
+    return ((rms * 3).clamp(0.0, 1.0) * 20).round() / 20;
+  }
 }
