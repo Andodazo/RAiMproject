@@ -20,6 +20,38 @@ class MainActivity : FlutterActivity() {
     private val appControlChannelName = "raim_app_control"
     private val hapticsChannelName = "raim_haptics"
 
+    /**
+     * 裏に回る前に Unity の描画を止める。
+     *
+     * flutter_embed_unity は UnityPlayer を Activity の寿命に結びつけていないので、
+     * 何もしないと描画面が破棄される瞬間まで Unity が描き続け、GPU の処理が残ったまま
+     * 描画面が消える。Pixel 7 Pro（Mali / Vulkan）で長く置いた後に
+     * VK_ERROR_DEVICE_LOST になる原因の候補。
+     * 戻るときは、プラグインが ON_RESUME で pause→resume して再開する。
+     */
+    override fun onStop() {
+        pauseUnityIfCreated()
+        super.onStop()
+    }
+
+    /**
+     * プラグインの UnityPlayerSingleton.getInstance()?.pause() を呼ぶ。
+     * app モジュールのクラスパスに Unity の jar が無く直接は参照できないので、リフレクションで呼ぶ。
+     * 見つからない・失敗した場合は何もしない（今までと同じ動き）。
+     */
+    private fun pauseUnityIfCreated() {
+        try {
+            val cls = Class.forName(
+                "com.learntoflutter.flutter_embed_unity_android.unity.UnityPlayerSingleton"
+            )
+            val companion = cls.getField("Companion").get(null) ?: return
+            val player = companion.javaClass.getMethod("getInstance").invoke(companion) ?: return
+            player.javaClass.getMethod("pause").invoke(player)
+        } catch (e: Throwable) {
+            android.util.Log.w("RaimMainActivity", "Unity の pause に失敗: $e")
+        }
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
 
