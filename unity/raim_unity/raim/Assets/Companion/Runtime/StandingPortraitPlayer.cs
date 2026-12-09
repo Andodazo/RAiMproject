@@ -8,15 +8,16 @@ namespace RAiM.Companion
 {
     public sealed class StandingPortraitPlayer : IDisposable
     {
-        static readonly string[] Accents = { "idle_look", "idle_weight", "idle_far", "idle_arms" };
         readonly Dictionary<string, int> slots = new Dictionary<string, int>();
         readonly List<string> keys = new List<string>();
         readonly List<AnimationClip> clips = new List<AnimationClip>();
+        readonly List<int> accentSlots = new List<int>();
+        readonly List<PortraitIdleAccent> authoredAccents = new List<PortraitIdleAccent>();
         readonly PlayableGraph graph;
         readonly AnimationMixerPlayable mixer;
         readonly AnimationClipPlayable[] players;
         readonly float[] weights, starts, times;
-        readonly List<int> remainingAccents = new List<int>(4);
+        readonly List<int> remainingAccents = new List<int>();
         readonly System.Random random;
         int current, neutral, chosenEmotion, candidate, lastAccent = -1;
         float blendAge, blendDuration, inactive, nextDraw, candidateAge, behaviorAge;
@@ -42,6 +43,9 @@ namespace RAiM.Companion
             NotifyActivity();
             Add("neutral",library.idles[0]);
             foreach (var phrase in library.phrases) Add(phrase.key, phrase.clip);
+            if (library.portraitIdleAccents != null)
+                foreach (var gesture in library.portraitIdleAccents)
+                    if (gesture != null && gesture.clip) Add(gesture.clip.name, gesture.clip, gesture);
             Add("sleeping",library.sleeping);
             Add("speaking_state",library.talk);
             graph = PlayableGraph.Create("RAiM portrait performances");
@@ -58,9 +62,11 @@ namespace RAiM.Companion
             var output = AnimationPlayableOutput.Create(graph,"Standing character",animator);
             animator.runtimeAnimatorController = null; output.SetSourcePlayable(mixer); graph.Play();
         }
-        void Add(string key, AnimationClip clip)
+        void Add(string key, AnimationClip clip, PortraitIdleAccent gesture = null)
         {
             if (!clip || slots.ContainsKey(key)) return;
+            if (gesture != null || key.StartsWith("idle_", StringComparison.Ordinal)) accentSlots.Add(clips.Count);
+            authoredAccents.Add(gesture);
             slots.Add(key,clips.Count); keys.Add(key); clips.Add(clip);
         }
         float Delay(float minimum,float maximum) => minimum+(maximum-minimum)*(float)random.NextDouble();
@@ -84,13 +90,14 @@ namespace RAiM.Companion
         }
         string NextAccent()
         {
-            if(remainingAccents.Count==0) for(int i=0;i<Accents.Length;i++) remainingAccents.Add(i);
+            if (accentSlots.Count == 0) return null;
+            if (remainingAccents.Count == 0) remainingAccents.AddRange(accentSlots);
             int pick=random.Next(remainingAccents.Count);
             if(remainingAccents.Count>1 && remainingAccents[pick]==lastAccent)
                 pick=(pick+1+random.Next(remainingAccents.Count-1))%remainingAccents.Count;
             lastAccent=remainingAccents[pick];
             remainingAccents.RemoveAt(pick);
-            return Accents[lastAccent];
+            return keys[lastAccent];
         }
         string Idle()
         {
@@ -175,7 +182,7 @@ namespace RAiM.Companion
             float t=times[i], end=clips[i].length;
             if(t<end) return t;
             string key=keys[i];
-            if(key.StartsWith("idle_",StringComparison.Ordinal) || key=="nod" || key=="discovery" || key=="phone_report") return end;
+            if(authoredAccents[i] != null || key.StartsWith("idle_",StringComparison.Ordinal) || key=="nod" || key=="discovery" || key=="phone_report") return end;
             if(key=="neutral" || key=="neutral_alt") return t%end;
             // The last four seconds are authored as a seamless breathing hold.
             return end-4+(t-end)%4;
@@ -253,18 +260,24 @@ namespace RAiM.Companion
             Switch(next,duration);
             blendAge+=dt;
             float blend=previewTime>=0 || blendDuration<=0 ? 1 : Mathf.SmoothStep(0,1,blendAge/blendDuration);
+            Vector2 idleGaze = Vector2.zero;
             for(int i=0;i<clips.Count;i++) {
                 weights[i]=Mathf.Lerp(starts[i],i==current?1:0,blend);
                 mixer.SetInputWeight(i,weights[i]);
                 if(weights[i]<=0) continue;
                 if(previewTime>=0 && i==current) times[i]=Mathf.Clamp(previewTime,0,clips[i].length);
                 else times[i]+=dt;
-                players[i].SetTime(previewTime>=0 && i==current ? times[i] : SampleTime(i));
+                float sample = previewTime>=0 && i==current ? times[i] : SampleTime(i);
+                players[i].SetTime(sample);
+                var gesture = authoredAccents[i];
+                if (gesture != null)
+                    idleGaze += weights[i] * new Vector2(gesture.gazeYaw?.Evaluate(sample) ?? 0,
+                                                         gesture.gazePitch?.Evaluate(sample) ?? 0);
             }
             graph.Evaluate(0);
             float gazeTurn=Weight("idle_look")*Pulse("idle_look",.1f,1.1f,2.4f,3.8f)
                 +Weight("idle_far")*Pulse("idle_far",.2f,1.5f,3.4f,4.7f);
-            return new Vector2(22,-18)*Weight("researching_state") + new Vector2(9,4)*gazeTurn
+            return idleGaze + new Vector2(22,-18)*Weight("researching_state") + new Vector2(9,4)*gazeTurn
                 +new Vector2(-8,5)*(Weight("thinking_state")+Weight("thoughtful"))
                 +new Vector2(-7,-4)*Weight("embarrassed")*Pulse("embarrassed",0,.55f,1.4f,2.8f)
                 +new Vector2(0,-4)*Weight("sad");
