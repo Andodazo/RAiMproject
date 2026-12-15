@@ -189,6 +189,15 @@ public class WindowsOverlayController : MonoBehaviour
     [DllImport("user32.dll")]
     private static extern bool GetCursorPos(out POINT lpPoint);
 
+    [DllImport("user32.dll")]
+    private static extern bool ScreenToClient(IntPtr hwnd, ref POINT point);
+
+    [DllImport("user32.dll")]
+    private static extern bool GetClientRect(IntPtr hwnd, out RECT rect);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsIconic(IntPtr hwnd);
+
     [DllImport("user32.dll", SetLastError = true, CharSet = CharSet.Auto)]
     private static extern IntPtr FindWindowEx(IntPtr hWndParent, IntPtr hWndChildAfter,
         string lpszClass, string lpszWindow);
@@ -516,24 +525,27 @@ public class WindowsOverlayController : MonoBehaviour
     private void OnEnable()
     {
         if (!Application.isEditor && characterController && characterController.Companion)
-            characterController.Companion.ReadWatchCursor = ReadWatchCursor;
+            characterController.Companion.ReadDesktopCursor = ReadCursorScreenPosition;
     }
 
     private void OnDisable()
     {
         if (characterController && characterController.Companion)
-            characterController.Companion.ReadWatchCursor = null;
+            characterController.Companion.ReadDesktopCursor = null;
         ResetDragHair();
     }
 
-    // Called only during the watch gesture. Preserve signed offsets outside the overlay.
-    private Vector2? ReadWatchCursor()
+    private Vector2? ReadCursorScreenPosition()
     {
-        if (startupHidden || resizing || quitting || !GetCursorPos(out POINT p) ||
-            !TryGetWindowRect(out RECT rect) || rect.Right <= rect.Left || rect.Bottom <= rect.Top)
-            return null;
-        return new Vector2((float)(p.X - rect.Left) / (rect.Right - rect.Left) * Screen.width,
-            (float)(rect.Bottom - p.Y) / (rect.Bottom - rect.Top) * Screen.height);
+        if (startupHidden || resizing || quitting) return null;
+        var hwnd = GetSelfWindow();
+        if (hwnd == IntPtr.Zero || IsIconic(hwnd) || !GetCursorPos(out var point) ||
+            !ScreenToClient(hwnd, ref point) || !GetClientRect(hwnd, out var client) ||
+            client.Right <= 0 || client.Bottom <= 0) return null;
+
+        // The cursor can be anywhere on the desktop. Keep signed coordinates outside the window.
+        return new Vector2((float)point.X / client.Right * Screen.width,
+            (1f - (float)point.Y / client.Bottom) * Screen.height);
     }
 
     private void Awake()

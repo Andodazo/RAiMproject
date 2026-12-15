@@ -38,7 +38,6 @@ namespace RAiM.Companion
         public float IdleBlink => IdlePulse("idle_eye_contact", 1.38f, 1.50f, 1.54f, 1.72f);
         public float IdleSmile => .23f * IdlePulse("idle_eye_contact", 1.95f, 2.76f, 3.24f, 4.36f);
         public float IdleBrow => .22f * IdlePulse("idle_notice", .40f, .75f, 1.38f, 2.56f);
-        public float WatchWeight => IdlePulse("idle_watch", .1f, 1.35f, 4.40f, 5.75f);
         public float AuthoredGazeWeight { get; private set; }
 
         float IdlePulse(string key, float start, float peak, float hold, float end)

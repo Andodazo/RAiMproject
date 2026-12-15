@@ -34,7 +34,6 @@ namespace RAiM.Companion
         public float IdleBlink => standing?.IdleBlink ?? 0;
         public float IdleSmile => standing?.IdleSmile ?? 0;
         public float IdleBrow => standing?.IdleBrow ?? 0;
-        public float WatchWeight => standing?.WatchWeight ?? 0;
         public float AuthoredGazeWeight => standing?.AuthoredGazeWeight ?? 0;
         public bool Frozen;
         public float PreviewTime=-1;
