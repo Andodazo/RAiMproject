@@ -505,6 +505,28 @@ public class WindowsOverlayController : MonoBehaviour
     // 起動
     // ------------------------------------------------------------
 
+    private void OnEnable()
+    {
+        if (!Application.isEditor && characterController && characterController.Companion)
+            characterController.Companion.ReadWatchCursor = ReadWatchCursor;
+    }
+
+    private void OnDisable()
+    {
+        if (characterController && characterController.Companion)
+            characterController.Companion.ReadWatchCursor = null;
+    }
+
+    // Called only during the watch gesture. Preserve signed offsets outside the overlay.
+    private Vector2? ReadWatchCursor()
+    {
+        if (startupHidden || resizing || quitting || !GetCursorPos(out POINT p) ||
+            !TryGetWindowRect(out RECT rect) || rect.Right <= rect.Left || rect.Bottom <= rect.Top)
+            return null;
+        return new Vector2((float)(p.X - rect.Left) / (rect.Right - rect.Left) * Screen.width,
+            (float)(rect.Bottom - p.Y) / (rect.Bottom - rect.Top) * Screen.height);
+    }
+
     private void Awake()
     {
         isWindowsOverlay = true;

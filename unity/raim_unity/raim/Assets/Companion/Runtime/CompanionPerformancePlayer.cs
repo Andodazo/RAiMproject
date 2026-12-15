@@ -31,6 +31,11 @@ namespace RAiM.Companion
         public float Phase=>standing?.Phase??(active==null?0:phraseClock/active.clip.length);
         public float PhoneWeight=>standing?.PhoneWeight??0;
         public string ActiveMotion=>standing?.ActiveMotion??active?.key??"idle";
+        public float IdleBlink => standing?.IdleBlink ?? 0;
+        public float IdleSmile => standing?.IdleSmile ?? 0;
+        public float IdleBrow => standing?.IdleBrow ?? 0;
+        public float WatchWeight => standing?.WatchWeight ?? 0;
+        public float AuthoredGazeWeight => standing?.AuthoredGazeWeight ?? 0;
         public bool Frozen;
         public float PreviewTime=-1;
         public string PreviewKey="";

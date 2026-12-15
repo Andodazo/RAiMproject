@@ -43,6 +43,7 @@ namespace RAiM.Companion
         private Transform gazeLeftEye, gazeRightEye;
         private Camera gazeCamera;
         private Vector2 cameraGaze;
+        internal Func<Vector2?> ReadWatchCursor { get; set; }
         private CompanionPoseRig poseRig;
         private CompanionGestureDirector performance;
         public float ChinContactError => poseRig?.ChinContactError ?? 0;
@@ -253,7 +254,8 @@ namespace RAiM.Companion
                 Vector2 target = CameraEyeContact();
                 cameraGaze = Vector2.Lerp(cameraGaze, target, 1 - Mathf.Exp(-6 * dt));
                 float phoneWeight = Performance != null ? Performance.PhoneWeight : (focusingOnPhone ? 1 : 0);
-                gaze += cameraGaze * (1 - Mathf.Clamp01(phoneWeight)) * (1 - sleepWeight);
+                gaze += cameraGaze * (1 - Mathf.Clamp01(phoneWeight)) * (1 - sleepWeight)
+                    * (1 - Mathf.Clamp01(Performance?.AuthoredGazeWeight ?? 0));
             }
             else cameraGaze = Vector2.zero;
             blinkScheduler.Tick(profile, dt, automaticBlink);
@@ -288,11 +290,22 @@ namespace RAiM.Companion
             if (facing <= .15f) return Vector2.zero;
             float yaw = -Mathf.Atan2(Vector3.Dot(towardCamera, eyeAxis), facing) * Mathf.Rad2Deg;
             float pitch = Mathf.Asin(Mathf.Clamp(Vector3.Dot(towardCamera, up), -1, 1)) * Mathf.Rad2Deg;
-            return new Vector2(Mathf.Clamp(yaw, -8, 8), Mathf.Clamp(pitch, -7, 7));
+            var contact = new Vector2(Mathf.Clamp(yaw, -8, 8), Mathf.Clamp(pitch, -7, 7));
+            float watch = Performance?.WatchWeight ?? 0;
+            if (watch <= 0 || gazeCamera.pixelHeight <= 0 || !(ReadWatchCursor?.Invoke() is Vector2 cursor))
+                return contact;
+
+            var eyes = gazeCamera.WorldToScreenPoint((gazeLeftEye.position + gazeRightEye.position) * .5f);
+            if (eyes.z <= 0) return contact;
+            Vector2 offset = (cursor - (Vector2)eyes) / gazeCamera.pixelHeight;
+            Vector2 direction = offset / (.32f + offset.magnitude);
+            Vector3 glance = gazeCamera.transform.right * (13.5f * direction.x) + gazeCamera.transform.up * (8.5f * direction.y);
+            return contact + watch * new Vector2(-Vector3.Dot(glance, eyeAxis), Vector3.Dot(glance, up));
         }
         private float CurrentBlink()
         {
-            return Mathf.Max(sleepWeight, Mathf.Max(manualBlink, automaticBlink ? blinkScheduler.Value : 0));
+            float blink = Mathf.Max(manualBlink, automaticBlink ? blinkScheduler.Value : 0);
+            return Mathf.Max(sleepWeight, Mathf.Max(blink, Performance?.IdleBlink ?? 0));
         }
         private void ComposeFace(float dt)
         {
@@ -302,7 +315,8 @@ namespace RAiM.Companion
                 replyMouthRelaxation = Mathf.MoveTowards(replyMouthRelaxation, replyEnded ? 1f : 0f, dt * 5f);
                 float authoredAmplitude = State.Playing ? State.Amplitude : 0;
                 if (demoMouth) authoredAmplitude = 0.45f * Mathf.Max(0, Mathf.Sin(time * 9)) * (0.6f + 0.4f * Mathf.Sin(time * 3));
-                authoredFace.Compose(profile, Smoothed, CurrentBlink(), Mathf.Clamp01(authoredAmplitude) * .7f, applied, dt, sleepWeight, replyMouthRelaxation);
+                authoredFace.Compose(profile, Smoothed, CurrentBlink(), Mathf.Clamp01(authoredAmplitude) * .7f, applied,
+                    dt, sleepWeight, replyMouthRelaxation, Performance?.IdleSmile ?? 0, Performance?.IdleBrow ?? 0);
                 return;
             }
             foreach (string name in controlledShapes) applied[name] = 0;

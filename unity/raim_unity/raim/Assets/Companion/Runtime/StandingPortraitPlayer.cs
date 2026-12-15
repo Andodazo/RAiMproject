@@ -35,6 +35,18 @@ namespace RAiM.Companion
         public string ActiveMotion => clips[current].name;
         public float Phase => SampleTime(current) / clips[current].length;
         public float PhoneWeight => Weight("researching_state") + Weight("phone_report");
+        public float IdleBlink => IdlePulse("idle_eye_contact", 1.38f, 1.50f, 1.54f, 1.72f);
+        public float IdleSmile => .23f * IdlePulse("idle_eye_contact", 1.95f, 2.76f, 3.24f, 4.36f);
+        public float IdleBrow => .22f * IdlePulse("idle_notice", .40f, .75f, 1.38f, 2.56f);
+        public float WatchWeight => IdlePulse("idle_watch", .1f, 1.35f, 4.40f, 5.75f);
+        public float AuthoredGazeWeight { get; private set; }
+
+        float IdlePulse(string key, float start, float peak, float hold, float end)
+        {
+            float weight = Weight(key);
+            return weight > 0 ? weight * Pulse(key, start, peak, hold, end) : 0;
+        }
+
         float Weight(string key) => slots.TryGetValue(key, out int i) ? weights[i] : 0;
 
         public StandingPortraitPlayer(Animator animator, PerformanceLibrary library, int? seed = null)
@@ -261,6 +273,7 @@ namespace RAiM.Companion
             blendAge+=dt;
             float blend=previewTime>=0 || blendDuration<=0 ? 1 : Mathf.SmoothStep(0,1,blendAge/blendDuration);
             Vector2 idleGaze = Vector2.zero;
+            AuthoredGazeWeight = 0;
             for(int i=0;i<clips.Count;i++) {
                 weights[i]=Mathf.Lerp(starts[i],i==current?1:0,blend);
                 mixer.SetInputWeight(i,weights[i]);
@@ -271,8 +284,16 @@ namespace RAiM.Companion
                 players[i].SetTime(sample);
                 var gesture = authoredAccents[i];
                 if (gesture != null)
+                {
+                    // Let the eyes lead these gestures without camera tracking cancelling the turn.
+                    if (keys[i] != "idle_horizon" && keys[i] != "idle_watch")
+                    {
+                        float edge = Mathf.Min(sample, clips[i].length - sample);
+                        AuthoredGazeWeight += weights[i] * Mathf.SmoothStep(0, 1, edge / .5f);
+                    }
                     idleGaze += weights[i] * new Vector2(gesture.gazeYaw?.Evaluate(sample) ?? 0,
                                                          gesture.gazePitch?.Evaluate(sample) ?? 0);
+                }
             }
             graph.Evaluate(0);
             float gazeTurn=Weight("idle_look")*Pulse("idle_look",.1f,1.1f,2.4f,3.8f)

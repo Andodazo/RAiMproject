@@ -134,13 +134,20 @@ namespace RAiM.Companion
 #endif
 
         public void Compose(EmotionProfile profile, float[] effective, float blink, float speechOpening,
-            Dictionary<string,float> values, float deltaTime = 0, float sleeping = 0, float mouthRelaxation = 0)
+            Dictionary<string,float> values, float deltaTime = 0, float sleeping = 0, float mouthRelaxation = 0,
+            float idleSmile = 0, float idleBrow = 0)
         {
             foreach (string name in Names) values[name] = 0;
             // Effective weights already contain overall_intensity; do not apply it twice.
             for (int i = 1; i < EmotionSnapshot.Keys.Length; i++)
                 foreach (var shape in profile.emotions[i].shapes)
                     values[shape.shape] += effective[i] * shape.amount * profile.faceGain;
+            if (idleSmile > 0)
+            {
+                Add(values, "MouthSmileLeft", idleSmile);
+                Add(values, "MouthSmileRight", idleSmile);
+            }
+            if (idleBrow > 0) Add(values, "BrowOuterUpLeft", idleBrow);
             foreach (string name in Names) values[name] = Mathf.Clamp01(values[name]);
             int requestedSmile = effective[11] >= .60f ? 11 : effective[1] >= .60f ? 1 : 0;
             if(requestedSmile!=smilePose) { smilePose=requestedSmile; smileAge=0; }
