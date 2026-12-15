@@ -135,7 +135,7 @@ namespace RAiM.Companion
 
         public void Compose(EmotionProfile profile, float[] effective, float blink, float speechOpening,
             Dictionary<string,float> values, float deltaTime = 0, float sleeping = 0, float mouthRelaxation = 0,
-            float idleSmile = 0, float idleBrow = 0)
+            float idleSmile = 0, float idleBrow = 0, float eyeContact = 0)
         {
             foreach (string name in Names) values[name] = 0;
             // Effective weights already contain overall_intensity; do not apply it twice.
@@ -182,10 +182,11 @@ namespace RAiM.Companion
             if (values.TryGetValue("MouthRound", out float round)) values["MouthRound"] = round * (1 - mouthRelaxation);
             values["JawOpen"] = 1 - (1 - values["JawOpen"]) * (1 - open);
             values["MouthPress"] *= 1 - open;
-            Add(values,"EyeLookLeft", Mathf.Max(0,-Gaze.x)/25);
-            Add(values,"EyeLookRight",Mathf.Max(0, Gaze.x)/25);
-            Add(values,"EyeLookUp",Mathf.Max(0,Gaze.y)/18);
-            Add(values,"EyeLookDown",Mathf.Max(0,-Gaze.y)/18);
+            // Some emotion recipes look aside. Fade only their directional shapes during eye contact.
+            SetEyeLook(values, "EyeLookLeft",  Mathf.Max(0, -Gaze.x) / 25, eyeContact);
+            SetEyeLook(values, "EyeLookRight", Mathf.Max(0,  Gaze.x) / 25, eyeContact);
+            SetEyeLook(values, "EyeLookUp",    Mathf.Max(0,  Gaze.y) / 18, eyeContact);
+            SetEyeLook(values, "EyeLookDown",  Mathf.Max(0, -Gaze.y) / 18, eyeContact);
             ApplyProfileCorrections(values);
             foreach (var binding in bindings)
                 binding.renderer.SetBlendShapeWeight(binding.index, values[binding.name] * 100);
@@ -230,6 +231,8 @@ namespace RAiM.Companion
         {
             if (values.ContainsKey(name)) values[name] = amount;
         }
+        static void SetEyeLook(Dictionary<string,float> values, string name, float amount, float eyeContact) =>
+            values[name] = Mathf.Clamp01(values[name] * (1 - eyeContact) + amount);
         static void Add(Dictionary<string,float> values,string name,float amount) =>
             values[name] = Mathf.Clamp01(values[name]+amount);
     }
