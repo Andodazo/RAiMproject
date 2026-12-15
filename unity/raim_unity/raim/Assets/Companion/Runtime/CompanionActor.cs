@@ -314,10 +314,10 @@ namespace RAiM.Companion
             if (eyeSpacing < 1f) return Vector2.zero;
             Vector2 offset = (cursor.Value - (Vector2)screenEyes) / eyeSpacing;
             float distance = offset.magnitude;
-            const float deadZone = .25f, fadeStart = 1.5f, fadeEnd = 2.35f;
+            const float deadZone = .25f, fadeStart = 3.5f, fadeEnd = 4.5f;
             if (distance <= deadZone || distance >= fadeEnd) return Vector2.zero;
 
-            // Ease back to the idle gaze just outside the face, with no jump at the edge.
+            // The chest is about 3.5 eye spacings below the eyes. Fade over the next spacing.
             float weight = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(fadeStart, fadeEnd, distance));
             float reach = distance - deadZone;
             return offset / distance * (weight * reach / (1.05f + reach));
