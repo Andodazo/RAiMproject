@@ -1015,6 +1015,25 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
     borderSide: BorderSide(color: color),
   );
 
+  // バーだけの小窓では上下に収まらないため、ボタンから窓の内側へ出す。
+  static Offset _barTooltipPosition(TooltipPositionContext context) {
+    final target = context.target;
+    final tip = context.tooltipSize;
+    final window = context.overlaySize;
+    final above = target.dy - context.verticalOffset - tip.height;
+    final gap = context.targetSize.width / 2 + 4;
+    final x = above >= 4
+        ? target.dx - tip.width / 2
+        : target.dx < window.width / 2
+        ? target.dx + gap
+        : target.dx - gap - tip.width;
+    final y = above >= 4 ? above : target.dy - tip.height / 2;
+    return Offset(
+      x.clamp(0.0, window.width - tip.width).toDouble(),
+      y.clamp(0.0, window.height - tip.height).toDouble(),
+    );
+  }
+
   Widget _iconButton(
     IconData icon,
     String tooltip,
@@ -1023,6 +1042,7 @@ class _WindowsInputWindowState extends State<WindowsInputWindow>
   }) {
     return Tooltip(
       message: tooltip,
+      positionDelegate: _barTooltipPosition,
       child: IconButton(
         icon: Icon(icon, size: 17),
         color: active ? _lime : _mut,
