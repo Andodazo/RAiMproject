@@ -303,12 +303,24 @@ namespace RAiM.Companion
         {
             if (!cursor.HasValue || !gazeCamera || gazeCamera.pixelHeight <= 0 || !gazeLeftEye || !gazeRightEye)
                 return Vector2.zero;
-            Vector3 screenEyes = gazeCamera.WorldToScreenPoint((gazeLeftEye.position + gazeRightEye.position) * .5f);
+            Vector3 left = gazeLeftEye.position, right = gazeRightEye.position;
+            Vector3 eyes = (left + right) * .5f;
+            Vector3 screenEyes = gazeCamera.WorldToScreenPoint(eyes);
             if (screenEyes.z <= 0) return Vector2.zero;
-            // Sample from the animated eyes before the head turns, with a quiet zone over the face.
-            Vector2 offset = (cursor.Value - (Vector2)screenEyes) / gazeCamera.pixelHeight;
-            offset = Vector2.MoveTowards(offset, Vector2.zero, .025f);
-            return offset / (.32f + offset.magnitude);
+
+            // Project the eye spacing parallel to the screen so turning the head cannot shrink the range.
+            Vector3 reference = eyes + gazeCamera.transform.right * Vector3.Distance(left, right);
+            float eyeSpacing = gazeCamera.WorldToScreenPoint(reference).x - screenEyes.x;
+            if (eyeSpacing < 1f) return Vector2.zero;
+            Vector2 offset = (cursor.Value - (Vector2)screenEyes) / eyeSpacing;
+            float distance = offset.magnitude;
+            const float deadZone = .25f, fadeStart = 1.5f, fadeEnd = 2.35f;
+            if (distance <= deadZone || distance >= fadeEnd) return Vector2.zero;
+
+            // Ease back to the idle gaze just outside the face, with no jump at the edge.
+            float weight = Mathf.SmoothStep(1f, 0f, Mathf.InverseLerp(fadeStart, fadeEnd, distance));
+            float reach = distance - deadZone;
+            return offset / distance * (weight * reach / (1.05f + reach));
         }
         private void ApplyCursorHeadTurn(Vector2 direction, float available, float dt)
         {
