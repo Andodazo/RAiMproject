@@ -4,6 +4,8 @@ using System.Collections;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using Kirurobo;
+using UniGLTF.SpringBoneJobs.Blittables;
+using UniVRM10;
 
 /// <summary>
 /// Windows 版のデスクトップマスコット用。
@@ -417,6 +419,12 @@ public class WindowsOverlayController : MonoBehaviour
     private Vector2 windowPosOnMouseDown;
     private bool mouseDownOnCharacter = false;
 
+    private UniWindowMoveHandle dragHandle;
+    private Vrm10Instance drivenHair;
+    private Vector2 previousDragPosition;
+    private Vector2Int previousDragSize;
+    private Vector2 dragVelocity;
+
     // 移動通知の間引き用
     private Vector2 lastNotifiedPosition;
     private float moveNotifyTimer = 0f;
@@ -515,6 +523,7 @@ public class WindowsOverlayController : MonoBehaviour
     {
         if (characterController && characterController.Companion)
             characterController.Companion.ReadWatchCursor = null;
+        ResetDragHair();
     }
 
     // Called only during the watch gesture. Preserve signed offsets outside the overlay.
@@ -554,6 +563,7 @@ public class WindowsOverlayController : MonoBehaviour
         if (overlayRoot != null)
         {
             overlayRoot.SetActive(true);
+            dragHandle = overlayRoot.GetComponentInChildren<UniWindowMoveHandle>(true);
             Debug.Log("[Overlay] Windows: 透過ウィンドウを有効化");
         }
         else
@@ -702,6 +712,78 @@ public class WindowsOverlayController : MonoBehaviour
         // 修正（9）: 通常表示では常に画面外へのはみ出しを抑える。
         ClampWindowToScreen();
         HandleMoveNotification();
+    }
+
+    // DragMoveCanvas moves the native window during Update. Sample its final position
+    // before UniVRM steps the springs in LateUpdate.
+    private void LateUpdate()
+    {
+        var actor = characterController != null ? characterController.Companion : null;
+        float dt = Time.unscaledDeltaTime;
+        if (startupHidden || resizing || quitting || !dragHandle || !actor || !actor.Ready || !actor.model ||
+            !actor.isActiveAndEnabled || !Cam || dt <= 0f || dt > 0.2f || !TryGetWindowRect(out RECT rect))
+        {
+            ResetDragHair();
+            return;
+        }
+
+        var size = new Vector2Int(rect.Right - rect.Left, rect.Bottom - rect.Top);
+        var position = new Vector2(rect.Left, -rect.Top); // Screen up is positive.
+        var force = SampleDragForce(position, size, dragHandle.IsDragging, dt);
+        if (force.sqrMagnitude < 1e-8f)
+        {
+            ClearDragHairForce();
+            return;
+        }
+        if (drivenHair && drivenHair != actor.model) ClearDragHairForce();
+
+        drivenHair = actor.model;
+        var cameraTransform = Cam.transform;
+        // The locks hang nearly straight down. Let vertical impulses also bend them
+        // along the forehead so their tips can lift and settle at a fixed length.
+        float verticalForce = Mathf.Clamp(2.4f * force.y, -0.10f, 0.10f);
+        drivenHair.Runtime.SpringBone.SetModelLevel(drivenHair.transform, new BlittableModelLevel {
+            ExternalForce = cameraTransform.right * force.x + cameraTransform.up * verticalForce
+                + cameraTransform.forward * (0.8f * force.y)
+        });
+    }
+
+    private Vector2 SampleDragForce(Vector2 position, Vector2Int size, bool dragging, float dt)
+    {
+        var delta = position - previousDragPosition;
+        if (size != previousDragSize || size.y <= 0 || delta.sqrMagnitude > (float)size.y * size.y)
+        {
+            // A resize, restore or jump between displays starts a new measurement.
+            dragVelocity = Vector2.zero;
+            previousDragSize = size;
+            previousDragPosition = position;
+            return Vector2.zero;
+        }
+        previousDragPosition = position;
+
+        // Measure in window heights per second so resizing the mascot preserves the feel.
+        var velocity = dragging ? delta / (size.y * dt) : Vector2.zero;
+        var previousVelocity = dragVelocity;
+        dragVelocity = Vector2.Lerp(dragVelocity, velocity, 1f - Mathf.Exp(-dt / 0.08f));
+        if (velocity == Vector2.zero && dragVelocity.sqrMagnitude < 0.000001f)
+            dragVelocity = Vector2.zero;
+
+        // Inertia acts against acceleration, including braking when the pointer is released.
+        return Vector2.ClampMagnitude((previousVelocity - dragVelocity) * (0.0045f / dt), 0.053f);
+    }
+
+    private void ClearDragHairForce()
+    {
+        if (drivenHair)
+            drivenHair.Runtime.SpringBone.SetModelLevel(drivenHair.transform, default);
+        drivenHair = null;
+    }
+
+    private void ResetDragHair()
+    {
+        previousDragSize = default;
+        dragVelocity = Vector2.zero;
+        ClearDragHairForce();
     }
 
     // 修正（9）: 展示の毎フレーム再適用・切り替え・状態復元処理を除去する。
