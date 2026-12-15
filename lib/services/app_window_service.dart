@@ -9,6 +9,12 @@ import 'package:raim_prototype/services/raim_log.dart';
 class AppWindowService {
   static const MethodChannel _channel = MethodChannel('raim_window');
 
+  // Windows ではログインが必要な間だけ Flutter をタスクバーに出す。
+  static Future<void> setTaskbarVisible(bool visible) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) return;
+    await _channel.invokeMethod<void>('setTaskbarVisible', visible);
+  }
+
   static Future<void> activateAfterLogin() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.windows) {
       return;
