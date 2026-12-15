@@ -4,6 +4,24 @@
 
 #include "flutter/generated_plugin_registrant.h"
 
+namespace {
+// The shell decides whether to add a taskbar button when a window is shown.
+void SetTaskbarVisibility(HWND window, bool visible) {
+  const auto style = GetWindowLongPtr(window, GWL_EXSTYLE);
+  const auto next = visible ? (style & ~WS_EX_TOOLWINDOW)
+                            : ((style & ~WS_EX_APPWINDOW) | WS_EX_TOOLWINDOW);
+  if (style == next) return;
+
+  const bool shown = IsWindowVisible(window);
+  if (shown) ShowWindow(window, SW_HIDE);
+  SetWindowLongPtr(window, GWL_EXSTYLE, next);
+  SetWindowPos(window, nullptr, 0, 0, 0, 0,
+               SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE |
+                   SWP_FRAMECHANGED);
+  if (shown) ShowWindow(window, SW_SHOWNOACTIVATE);
+}
+}  // namespace
+
 FlutterWindow::FlutterWindow(const flutter::DartProject& project)
     : project_(project) {}
 
@@ -14,6 +32,8 @@ bool FlutterWindow::OnCreate() {
     return false;
   }
 
+  // Keep the splash off the taskbar while Dart checks the saved session.
+  SetTaskbarVisibility(GetHandle(), false);
   RECT frame = GetClientArea();
 
   // The size here must match the window dimensions to avoid unnecessary surface
@@ -34,14 +54,26 @@ bool FlutterWindow::OnCreate() {
       [this](const flutter::MethodCall<flutter::EncodableValue>& call,
              std::unique_ptr<flutter::MethodResult<flutter::EncodableValue>>
                  result) {
-        if (call.method_name() != "activate") {
-          result->NotImplemented();
-          return;
-        }
-
         HWND window = GetHandle();
         if (window == nullptr) {
           result->Error("window_unavailable", "Windows window handle is null.");
+          return;
+        }
+
+        if (call.method_name() == "setTaskbarVisible") {
+          const auto* visible = call.arguments()
+                                    ? std::get_if<bool>(call.arguments())
+                                    : nullptr;
+          if (!visible) {
+            result->Error("invalid_argument", "Expected a boolean.");
+            return;
+          }
+          SetTaskbarVisibility(window, *visible);
+          result->Success();
+          return;
+        }
+        if (call.method_name() != "activate") {
+          result->NotImplemented();
           return;
         }
 

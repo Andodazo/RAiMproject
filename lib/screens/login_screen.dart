@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:raim_prototype/providers/auth_provider.dart';
+import 'package:raim_prototype/services/app_window_service.dart';
 import 'package:raim_prototype/theme/raim_colors.dart';
 
 /// Cognito 認証を開始する画面です。
@@ -28,6 +29,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      AppWindowService.setTaskbarVisible(true);
       _startLogin();
     });
   }

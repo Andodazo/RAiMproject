@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:window_manager/window_manager.dart';
+import 'package:raim_prototype/services/app_window_service.dart';
 import 'package:raim_prototype/services/lime_size.dart';
 import 'package:raim_prototype/services/raim_log.dart';
 
@@ -160,15 +161,13 @@ class MascotWindowService {
     await windowManager.setResizable(false);
     await windowManager.setMinimizable(false);
 
-    // タスクバーには残す。トレイだけだと見失ったときに戻れないため。
-    await windowManager.setSkipTaskbar(false);
-
     await windowManager.setSize(const Size(windowWidth, barHeight));
 
     // Unity の位置が分かるまでは隠しておく。
     // 出しっぱなしにすると、Unity 起動前は見当違いの場所に窓が出て
     // 壊れているように見える。
     await hide();
+    await AppWindowService.setTaskbarVisible(false);
 
     RaimLog.d('[Mascot] 入力小窓モードに切り替えました（クリック待ち）');
   }
