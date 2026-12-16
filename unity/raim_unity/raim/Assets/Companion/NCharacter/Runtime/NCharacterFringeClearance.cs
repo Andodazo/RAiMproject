@@ -48,6 +48,15 @@ namespace RAiM.Companion
                 float arcScale = strand.outward.z * strand.outward.z;
                 float sweep = BoundedTravel(travel.x, 25f, 0.034f * arcScale) * bending;
                 float swingOut = BoundedTravel(Mathf.Max(0f, travel.z), 10f, 0.025f * arcScale) * bending;
+                // On a nod the lower part of the lock slides up as it meets the forehead.
+                float slide = BoundedTravel(Mathf.Max(0f, -travel.z), 12f, 0.013f * arcScale) * bending;
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+                // In the phone close-up, keep the fringe near the brow without reducing eyelash clearance.
+                sweep *= 0.65f;
+                swingOut *= 0.45f;
+                slide *= 0.20f;
+#endif
+
                 // A side lock sweeping towards the nose follows the curve of the forehead.
                 float inwardSweep = Mathf.Max(0f, -sweep * strand.outward.x);
                 swingOut += inwardSweep / Mathf.Max(0.1f, strand.outward.z);
@@ -55,8 +64,6 @@ namespace RAiM.Companion
                 var bend = Quaternion.FromToRotation(rootToTip, rootToTip + new Vector3(sweep, 0f, swingOut));
                 var worldBend = transform.rotation * bend * Quaternion.Inverse(transform.rotation);
 
-                // On a nod the lower part of the lock slides up as it meets the forehead.
-                float slide = BoundedTravel(Mathf.Max(0f, -travel.z), 12f, 0.013f * arcScale) * bending;
                 var slideUp = transform.TransformVector(Vector3.up * slide);
                 strand.rootSkin.SetPositionAndRotation(root.position + offset, worldBend * root.rotation);
                 strand.middleSkin.SetPositionAndRotation(root.position + worldBend * (middle.position - root.position)
