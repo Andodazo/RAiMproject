@@ -3183,6 +3183,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3534111987746976017}
   - component: {fileID: 1040531769657501900}
+  - component: {fileID: 9037753000763823131}
   m_Layer: 1
   m_Name: N_Head
   m_TagString: Untagged
@@ -3205,6 +3206,22 @@ Transform:
   m_Children: []
   m_Father: {fileID: 4310388219106087472}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &9037753000763823131
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6746713094161759000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac9e2683fc2346d6bd877563fc2e101b, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  otherRenderers:
+  - {fileID: 4447805597267303660}
+  - {fileID: 4332300976132369754}
+  - {fileID: 3333092750335178389}
 --- !u!137 &1040531769657501900
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
